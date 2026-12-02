@@ -36,4 +36,8 @@ export class PrismaProductRepository implements ProductRepository {
   async update(id: string, product: ProductData) {
     await prisma.product.update({ data: product, where: { id } });
   }
+
+  async delete(id: string) {
+    await prisma.product.delete({ where: { id } });
+  }
 }
