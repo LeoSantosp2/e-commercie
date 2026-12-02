@@ -12,12 +12,12 @@ export class ListAllUseCase {
     protected readonly categoryRepository: CategoryRepository,
   ) {}
 
-  async execute(skip: number, limit: number, filters?: ProductFilters) {
+  async execute(skip: number, limit: number, filters: ProductFilters) {
     if (!Number.isInteger(skip) || !Number.isInteger(limit)) {
       throw new BadRequestError('skip ou limit inválido');
     }
 
-    if (filters) {
+    if (filters.categoryId) {
       const category = await this.categoryRepository.listOne(
         filters.categoryId,
       );
