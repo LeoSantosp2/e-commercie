@@ -2,13 +2,14 @@ import prisma from '../config/prisma';
 
 import {
   ProductRepository,
+  ProductData,
   ProductFilters,
 } from '@/domain/entities/product.entity';
 
 export class PrismaProductRepository implements ProductRepository {
-  async listAll(skip: number, limit: number, filters?: ProductFilters) {
+  async listAll(skip: number, limit: number, filters: ProductFilters) {
     const where = {
-      ...(filters?.categoryId && { categoryId: filters.categoryId }),
+      ...(filters.categoryId && { categoryId: filters.categoryId }),
     };
 
     return await prisma.$transaction([
@@ -22,5 +23,9 @@ export class PrismaProductRepository implements ProductRepository {
         where: where,
       }),
     ]);
+  }
+
+  async create(newProduct: ProductData) {
+    await prisma.product.create({ data: newProduct });
   }
 }
