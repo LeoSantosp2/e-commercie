@@ -17,3 +17,9 @@ export class BadRequestError extends AppError {
     super(400, message, details);
   }
 }
+
+export class NotFoundError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super(404, message, details);
+  }
+}
