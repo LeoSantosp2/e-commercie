@@ -17,4 +17,8 @@ export class PrismaCategoryRepository implements CategoryRepository {
   async create(newCategory: CategoryData) {
     await prisma.category.create({ data: newCategory });
   }
+
+  async update(id: string, category: CategoryData) {
+    await prisma.category.update({ data: category, where: { id } });
+  }
 }
