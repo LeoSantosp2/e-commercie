@@ -4,6 +4,6 @@ export class ListAllUseCase {
   constructor(protected readonly categoryRepository: CategoryRepository) {}
 
   async execute() {
-    return this.categoryRepository.listAll();
+    return await this.categoryRepository.listAll();
   }
 }
