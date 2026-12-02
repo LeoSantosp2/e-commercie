@@ -25,7 +25,15 @@ export class PrismaProductRepository implements ProductRepository {
     ]);
   }
 
+  async listOne(id: string) {
+    return await prisma.product.findUnique({ where: { id } });
+  }
+
   async create(newProduct: ProductData) {
     await prisma.product.create({ data: newProduct });
+  }
+
+  async update(id: string, product: ProductData) {
+    await prisma.product.update({ data: product, where: { id } });
   }
 }

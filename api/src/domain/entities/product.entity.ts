@@ -25,5 +25,7 @@ export interface ProductRepository {
     limit: number,
     filters: ProductFilters,
   ) => Promise<[Product[], number]>;
+  listOne: (id: string) => Promise<Product | null>;
   create: (newProduct: ProductData) => Promise<void>;
+  update: (id: string, product: ProductData) => Promise<void>;
 }
