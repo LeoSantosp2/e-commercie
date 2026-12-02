@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { PrismaCategoryRepository } from '@/infrastructure/repositories/prisma.category.repository';
 
 import { ListAllUseCase } from '@/application/use-case/category/listAll.useCase';
+import { ListOneUseCase } from '@/application/use-case/category/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/category/create.useCase';
 
 import { CategoryController } from '@/presentation/controllers/category.controller';
@@ -14,16 +15,19 @@ import { categorySchema } from '@/presentation/validations/category.validation';
 const categoryRepository = new PrismaCategoryRepository();
 
 const listAllUseCase = new ListAllUseCase(categoryRepository);
+const listOneUseCase = new ListOneUseCase(categoryRepository);
 const createUseCase = new CreateUseCase(categoryRepository);
 
 const categoryController = new CategoryController(
   listAllUseCase,
+  listOneUseCase,
   createUseCase,
 );
 
 const router = Router();
 
 router.get('/categories', categoryController.GET);
+router.get('/categories/:id', categoryController.SHOW);
 router.post(
   '/categories',
   validateBody(categorySchema),
