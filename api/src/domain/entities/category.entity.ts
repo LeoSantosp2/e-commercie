@@ -14,4 +14,5 @@ export interface CategoryRepository {
   listOne: (id: string) => Promise<Category | null>;
   create: (newCategory: CategoryData) => Promise<void>;
   update: (id: string, category: CategoryData) => Promise<void>;
+  delete: (id: string) => Promise<void>;
 }

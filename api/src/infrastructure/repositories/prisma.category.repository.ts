@@ -21,4 +21,8 @@ export class PrismaCategoryRepository implements CategoryRepository {
   async update(id: string, category: CategoryData) {
     await prisma.category.update({ data: category, where: { id } });
   }
+
+  async delete(id: string) {
+    await prisma.category.delete({ where: { id } });
+  }
 }
