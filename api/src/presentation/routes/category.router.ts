@@ -6,6 +6,7 @@ import { ListAllUseCase } from '@/application/use-case/category/listAll.useCase'
 import { ListOneUseCase } from '@/application/use-case/category/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/category/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/category/update.useCase';
+import { DeleteUseCase } from '@/application/use-case/category/delete.useCase';
 
 import { CategoryController } from '@/presentation/controllers/category.controller';
 
@@ -19,12 +20,14 @@ const listAllUseCase = new ListAllUseCase(categoryRepository);
 const listOneUseCase = new ListOneUseCase(categoryRepository);
 const createUseCase = new CreateUseCase(categoryRepository);
 const updateUseCase = new UpdateUseCase(categoryRepository);
+const deleteUseCase = new DeleteUseCase(categoryRepository);
 
 const categoryController = new CategoryController(
   listAllUseCase,
   listOneUseCase,
   createUseCase,
   updateUseCase,
+  deleteUseCase,
 );
 
 const router = Router();
@@ -41,5 +44,6 @@ router.put(
   validateBody(categorySchema),
   categoryController.PUT,
 );
+router.delete('/categories/:id', categoryController.DELETE);
 
 export default router;
