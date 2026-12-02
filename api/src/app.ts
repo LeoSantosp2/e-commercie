@@ -1,6 +1,7 @@
 import express from 'express';
 
 import categoryRouter from '@/presentation/routes/category.router';
+import productRouter from '@/presentation/routes/product.router';
 
 import { errorHandler } from '@/presentation/middlewares/error.handler';
 
@@ -22,6 +23,7 @@ class App {
   routes() {
     this.app.use('/api/health', (req, res) => res.send({ status: 'ok' }));
     this.app.use('/api', categoryRouter);
+    this.app.use('/api', productRouter);
   }
 }
 
