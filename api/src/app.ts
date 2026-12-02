@@ -1,5 +1,7 @@
 import express from 'express';
 
+import categoryRouter from '@/presentation/routes/category.router';
+
 class App {
   public app: express.Application;
 
@@ -16,6 +18,7 @@ class App {
 
   routes() {
     this.app.use('/api/health', (req, res) => res.send({ status: 'ok' }));
+    this.app.use('/api', categoryRouter);
   }
 }
 
