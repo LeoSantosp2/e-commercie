@@ -5,6 +5,11 @@ export interface Category {
   updatedAt: Date;
 }
 
+export interface CategoryData {
+  name: string;
+}
+
 export interface CategoryRepository {
   listAll: () => Promise<Category[]>;
+  create: (newCategory: CategoryData) => Promise<void>;
 }
