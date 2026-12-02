@@ -2,6 +2,8 @@ import express from 'express';
 
 import categoryRouter from '@/presentation/routes/category.router';
 
+import { errorHandler } from '@/presentation/middlewares/error.handler';
+
 class App {
   public app: express.Application;
 
@@ -9,6 +11,7 @@ class App {
     this.app = express();
     this.middlewares();
     this.routes();
+    this.app.use(errorHandler);
   }
 
   middlewares() {

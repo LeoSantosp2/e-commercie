@@ -1,0 +1,19 @@
+export class AppError extends Error {
+  public statusCode: number;
+  public details: unknown;
+  public isOperational: boolean;
+
+  constructor(statusCode: number, message: string, details?: unknown) {
+    super(message);
+
+    this.statusCode = statusCode;
+    this.details = details;
+    this.isOperational = true;
+  }
+}
+
+export class BadRequestError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super(400, message, details);
+  }
+}
