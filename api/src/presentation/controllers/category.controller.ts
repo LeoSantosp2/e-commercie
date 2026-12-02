@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { ListAllUseCase } from '@/application/use-case/category/listAll.useCase';
 import { ListOneUseCase } from '@/application/use-case/category/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/category/create.useCase';
+import { UpdateUseCase } from '@/application/use-case/category/update.useCase';
 
 import { CategoryData } from '@/domain/entities/category.entity';
 
@@ -11,6 +12,7 @@ export class CategoryController {
     protected readonly listAllUseCase: ListAllUseCase,
     protected readonly listOneUseCase: ListOneUseCase,
     protected readonly createUseCase: CreateUseCase,
+    protected readonly updateUseCase: UpdateUseCase,
   ) {}
 
   GET = async (req: Request, res: Response) => {
@@ -36,5 +38,14 @@ export class CategoryController {
       status: 'success',
       message: 'Categoria criada com sucesso',
     });
+  };
+
+  PUT = async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const body = req.body as CategoryData;
+
+    await this.updateUseCase.execute(id, body);
+
+    return res.status(204).send();
   };
 }
