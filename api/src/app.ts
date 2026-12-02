@@ -1,5 +1,4 @@
 import express from 'express';
-import 'dotenv/config';
 
 class App {
   public app: express.Application;
