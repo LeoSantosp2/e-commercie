@@ -11,5 +11,6 @@ export interface CategoryData {
 
 export interface CategoryRepository {
   listAll: () => Promise<Category[]>;
+  listOne: (id: string) => Promise<Category | null>;
   create: (newCategory: CategoryData) => Promise<void>;
 }

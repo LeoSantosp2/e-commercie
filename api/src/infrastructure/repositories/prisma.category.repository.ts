@@ -10,6 +10,10 @@ export class PrismaCategoryRepository implements CategoryRepository {
     return await prisma.category.findMany();
   }
 
+  async listOne(id: string) {
+    return await prisma.category.findUnique({ where: { id } });
+  }
+
   async create(newCategory: CategoryData) {
     await prisma.category.create({ data: newCategory });
   }
