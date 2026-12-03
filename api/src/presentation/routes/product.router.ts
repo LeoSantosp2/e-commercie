@@ -2,6 +2,8 @@ import { Router } from 'express';
 
 import { PrismaProductRepository } from '@/infrastructure/repositories/prisma.product.repository';
 import { PrismaCategoryRepository } from '@/infrastructure/repositories/prisma.category.repository';
+import { PrismaImageRepository } from '@/infrastructure/repositories/prisma.image.repository';
+import { DiskImageStorage } from '@/infrastructure/storage/disk.image.storage';
 
 import { ListAllUseCase } from '@/application/use-case/product/listAll.useCase';
 import { CreateUseCase } from '@/application/use-case/product/create.useCase';
@@ -16,6 +18,8 @@ import { productSchema } from '@/presentation/validations/product.validation';
 
 const productRepository = new PrismaProductRepository();
 const categoryRepository = new PrismaCategoryRepository();
+const imageRepository = new PrismaImageRepository();
+const imageStorage = new DiskImageStorage();
 
 const listAllUseCase = new ListAllUseCase(
   productRepository,
@@ -23,7 +27,11 @@ const listAllUseCase = new ListAllUseCase(
 );
 const createUseCase = new CreateUseCase(productRepository, categoryRepository);
 const updateUseCase = new UpdateUseCase(productRepository, categoryRepository);
-const deleteUseCase = new DeleteUseCase(productRepository);
+const deleteUseCase = new DeleteUseCase(
+  productRepository,
+  imageRepository,
+  imageStorage,
+);
 
 const productController = new ProductController(
   listAllUseCase,
