@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { MulterError } from 'multer';
 
 import { AppError } from '@/domain/errors/app.error';
 
@@ -14,6 +15,14 @@ export const errorHandler = (
       status: 'error',
       message: err.message,
       details: err.details,
+    });
+  }
+
+  if (err instanceof MulterError) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Erro no upload do arquivo',
+      details: { code: err.code, field: err.field },
     });
   }
 
