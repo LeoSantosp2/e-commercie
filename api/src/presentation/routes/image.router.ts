@@ -1,0 +1,55 @@
+import { Router } from 'express';
+
+import { upload } from '@/infrastructure/config/multer';
+import { PrismaImageRepository } from '@/infrastructure/repositories/prisma.image.repository';
+import { PrismaProductRepository } from '@/infrastructure/repositories/prisma.product.repository';
+import { DiskImageStorage } from '@/infrastructure/storage/disk.image.storage';
+
+import { ListByProductUseCase } from '@/application/use-case/image/listByProduct.useCase';
+import { CreateUseCase } from '@/application/use-case/image/create.useCase';
+import { UpdateUseCase } from '@/application/use-case/image/update.useCase';
+import { DeleteUseCase } from '@/application/use-case/image/delete.useCase';
+
+import { ImageController } from '@/presentation/controllers/image.controller';
+
+import { validateBody } from '@/presentation/middlewares/validate.body';
+
+import { imageSchema } from '@/presentation/validations/image.validation';
+
+const MAX_FILES = 10;
+
+const imageRepository = new PrismaImageRepository();
+const productRepository = new PrismaProductRepository();
+const imageStorage = new DiskImageStorage();
+
+const listByProductUseCase = new ListByProductUseCase(
+  imageRepository,
+  productRepository,
+);
+const createUseCase = new CreateUseCase(
+  imageRepository,
+  productRepository,
+  imageStorage,
+);
+const updateUseCase = new UpdateUseCase(imageRepository);
+const deleteUseCase = new DeleteUseCase(imageRepository, imageStorage);
+
+const imageController = new ImageController(
+  listByProductUseCase,
+  createUseCase,
+  updateUseCase,
+  deleteUseCase,
+);
+
+const router = Router();
+
+router.get('/products/:productId/images', imageController.GET);
+router.post(
+  '/products/:productId/images',
+  upload.array('images', MAX_FILES),
+  imageController.POST,
+);
+router.put('/images/:id', validateBody(imageSchema), imageController.PUT);
+router.delete('/images/:id', imageController.DELETE);
+
+export default router;

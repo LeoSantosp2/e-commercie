@@ -2,6 +2,9 @@ import express from 'express';
 
 import categoryRouter from '@/presentation/routes/category.router';
 import productRouter from '@/presentation/routes/product.router';
+import imageRouter from '@/presentation/routes/image.router';
+
+import { UPLOADS_DIR } from '@/infrastructure/config/multer';
 
 import { errorHandler } from '@/presentation/middlewares/error.handler';
 
@@ -24,6 +27,8 @@ class App {
     this.app.use('/api/health', (req, res) => res.send({ status: 'ok' }));
     this.app.use('/api', categoryRouter);
     this.app.use('/api', productRouter);
+    this.app.use('/api', imageRouter);
+    this.app.use('/uploads', express.static(UPLOADS_DIR));
   }
 }
 
