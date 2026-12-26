@@ -1,11 +1,15 @@
 import { Request, Response } from 'express';
 
 import { CreateUseCase } from '@/application/use-case/address/create.useCase';
+import { UpdateUseCase } from '@/application/use-case/address/update.useCase';
 
 import { AddressData } from '@/domain/entities/address.entity';
 
 export class AddressController {
-  constructor(protected readonly createUseCase: CreateUseCase) {}
+  constructor(
+    protected readonly createUseCase: CreateUseCase,
+    protected readonly updateUseCase: UpdateUseCase,
+  ) {}
 
   POST = async (req: Request, res: Response) => {
     const customerId = req.params.customerId as string;
@@ -17,5 +21,15 @@ export class AddressController {
       status: 'success',
       message: 'Endereço criado com sucesso',
     });
+  };
+
+  PUT = async (req: Request, res: Response) => {
+    const customerId = req.params.customerId as string;
+    const addressId = req.params.addressId as string;
+    const body = req.body as AddressData;
+
+    await this.updateUseCase.execute(customerId, addressId, body);
+
+    return res.status(204).send();
   };
 }
