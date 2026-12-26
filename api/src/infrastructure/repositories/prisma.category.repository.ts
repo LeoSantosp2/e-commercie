@@ -25,4 +25,8 @@ export class PrismaCategoryRepository implements CategoryRepository {
   async delete(id: string) {
     await prisma.category.delete({ where: { id } });
   }
+
+  async hasProducts(id: string) {
+    return (await prisma.product.count({ where: { categoryId: id } })) > 0;
+  }
 }

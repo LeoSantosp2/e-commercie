@@ -29,7 +29,8 @@ const categoryResponseSchema = registry.register(
 const tags = ['Categorias'];
 const security = [{ [bearerAuth.name]: [] }];
 const notFound = responses.notFound('Categoria não encontrada');
-const employeeOnly = responses.unauthorized(
+const unauthorized = responses.unauthorized();
+const employeeOnly = responses.forbidden(
   'Acesso permitido somente para funcionários',
 );
 const body = {
@@ -89,7 +90,8 @@ registry.registerPath({
       },
     },
     400: responses.validationError,
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
   },
 });
 
@@ -104,7 +106,8 @@ registry.registerPath({
   responses: {
     204: responses.noContent,
     400: responses.validationError,
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: notFound,
   },
 });
@@ -119,7 +122,11 @@ registry.registerPath({
   request: { params: idParamSchema },
   responses: {
     204: responses.noContent,
-    401: employeeOnly,
+    400: responses.badRequest(
+      'Não é possível excluir uma categoria que possui produtos vinculados',
+    ),
+    401: unauthorized,
+    403: employeeOnly,
     404: notFound,
   },
 });

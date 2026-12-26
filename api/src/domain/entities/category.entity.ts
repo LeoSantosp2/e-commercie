@@ -15,4 +15,5 @@ export interface CategoryRepository {
   create: (newCategory: CategoryData) => Promise<void>;
   update: (id: string, category: CategoryData) => Promise<void>;
   delete: (id: string) => Promise<void>;
+  hasProducts: (id: string) => Promise<boolean>;
 }
