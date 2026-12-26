@@ -17,6 +17,7 @@ import { validateBody } from '@/presentation/middlewares/validate.body';
 import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
 import { ensureOwner } from '@/presentation/middlewares/ensure.owner';
 import { ensureNonProduction } from '@/presentation/middlewares/ensure.non.production';
+import { createCustomerRateLimit } from '@/presentation/middlewares/rate.limit';
 
 import {
   customerSchema,
@@ -53,6 +54,7 @@ router.get(
 );
 router.post(
   '/users/customers',
+  createCustomerRateLimit,
   validateBody(customerSchema),
   customerController.POST,
 );

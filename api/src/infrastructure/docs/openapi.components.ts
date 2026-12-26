@@ -68,5 +68,9 @@ export const responses = {
     description: 'Recurso não encontrado',
     content: errorContent(message),
   }),
+  tooManyRequests: {
+    description: 'Limite de 5 tentativas a cada 20 minutos atingido',
+    content: errorContent('Muitas tentativas. Tente novamente em 20 minutos'),
+  },
   noContent: { description: 'Operação realizada com sucesso' },
 };

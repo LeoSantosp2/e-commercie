@@ -15,6 +15,7 @@ import { CryptoRefreshTokenProvider } from '@/infrastructure/security/crypto.ref
 import { AuthController } from '@/presentation/controllers/auth.controller';
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
+import { loginRateLimit } from '@/presentation/middlewares/rate.limit';
 
 import {
   loginSchema,
@@ -52,7 +53,12 @@ const authController = new AuthController(
 
 const router = Router();
 
-router.post('/auth/login', validateBody(loginSchema), authController.LOGIN);
+router.post(
+  '/auth/login',
+  loginRateLimit,
+  validateBody(loginSchema),
+  authController.LOGIN,
+);
 router.post(
   '/auth/refresh',
   validateBody(refreshSchema),

@@ -18,6 +18,7 @@ import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authentic
 import { employeeOnly } from '@/presentation/middlewares/employee.only';
 import { ensureOwner } from '@/presentation/middlewares/ensure.owner';
 import { ensureNonProduction } from '@/presentation/middlewares/ensure.non.production';
+import { createEmployeeRateLimit } from '@/presentation/middlewares/rate.limit';
 
 import {
   employeeSchema,
@@ -55,6 +56,7 @@ router.get(
 // Somente funcionários podem cadastrar novos funcionários
 router.post(
   '/users/employees',
+  createEmployeeRateLimit,
   ...employeeOnly,
   validateBody(employeeSchema),
   employeeController.POST,

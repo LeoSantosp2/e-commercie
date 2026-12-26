@@ -134,6 +134,7 @@ registry.registerPath({
         },
       },
     },
+    429: responses.tooManyRequests,
   },
 });
 

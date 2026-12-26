@@ -41,3 +41,9 @@ export class ConflictError extends AppError {
     super(409, message, details);
   }
 }
+
+export class TooManyRequestsError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super(429, message, details);
+  }
+}
