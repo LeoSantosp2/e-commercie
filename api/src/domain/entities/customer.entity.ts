@@ -34,4 +34,5 @@ export interface CustomerRepository {
   existsByCpf: (cpf: string, ignoreCustomerId?: string) => Promise<boolean>;
   create: (newCustomer: CreateCustomerData) => Promise<void>;
   update: (id: string, customer: UpdateCustomerData) => Promise<void>;
+  delete: (id: string) => Promise<void>;
 }
