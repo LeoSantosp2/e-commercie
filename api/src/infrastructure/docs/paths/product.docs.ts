@@ -1,0 +1,172 @@
+import { z } from 'zod';
+
+import { bearerAuth, registry } from '@/infrastructure/docs/openapi.registry';
+import {
+  errorResponseSchema,
+  idParamSchema,
+  responses,
+  successMessageSchema,
+} from '@/infrastructure/docs/openapi.components';
+
+import { productSchema } from '@/presentation/validations/product.validation';
+
+const productExample = {
+  name: 'Fone de ouvido Bluetooth',
+  description: 'Fone sem fio com cancelamento de ruído',
+  price: 29990,
+  categoryId: '3f1c2b9e-8a4d-4e2f-9b6a-1c2d3e4f5a6b',
+};
+
+// Schemas de validação não possuem .openapi(); usa-se o .meta() do Zod
+const productBodySchema = productSchema.meta({
+  id: 'ProductBody',
+  description: 'O preço é informado em centavos.',
+  example: productExample,
+});
+
+const productResponseSchema = registry.register(
+  'Product',
+  z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      description: z.string(),
+      price: z.number().int().openapi({ description: 'Preço em centavos' }),
+      categoryId: z.uuid(),
+      createdAt: z.iso.datetime(),
+      updatedAt: z.iso.datetime(),
+    })
+    .openapi({
+      example: {
+        id: '9b2e7c41-5d3a-4f6b-8e1c-2a3b4c5d6e7f',
+        ...productExample,
+        createdAt: '2026-01-01T12:00:00.000Z',
+        updatedAt: '2026-01-01T12:00:00.000Z',
+      },
+    }),
+);
+
+const productListResponseSchema = registry.register(
+  'ProductList',
+  z.object({
+    data: z.array(productResponseSchema),
+    total: z.number().int().openapi({
+      description: 'Total de produtos que atendem aos filtros',
+      example: 1,
+    }),
+  }),
+);
+
+const productListQuerySchema = z.object({
+  skip: z.number().int().openapi({
+    description: 'Quantidade de produtos a pular',
+    example: 0,
+  }),
+  limit: z.number().int().openapi({
+    description: 'Quantidade máxima de produtos retornados',
+    example: 10,
+  }),
+  categoryId: z.uuid().optional().openapi({
+    description: 'Filtra os produtos pela categoria',
+  }),
+});
+
+const tags = ['Produtos'];
+const security = [{ [bearerAuth.name]: [] }];
+const productNotFound = responses.notFound('Produto não encontrado');
+const categoryNotFound = responses.notFound('Categoria não encontrada');
+const employeeOnly = responses.unauthorized(
+  'Acesso permitido somente para funcionários',
+);
+const body = {
+  required: true,
+  content: { 'application/json': { schema: productBodySchema } },
+};
+
+registry.registerPath({
+  method: 'get',
+  path: '/products',
+  tags,
+  summary: 'Lista os produtos com paginação',
+  description: 'Os produtos são ordenados do mais recente para o mais antigo.',
+  request: { query: productListQuerySchema },
+  responses: {
+    200: {
+      description: 'Página de produtos',
+      content: { 'application/json': { schema: productListResponseSchema } },
+    },
+    400: responses.badRequest('skip ou limit inválido'),
+    404: categoryNotFound,
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/products',
+  tags,
+  summary: 'Cria um produto',
+  description: 'Somente funcionários.',
+  security,
+  request: { body },
+  responses: {
+    201: {
+      description: 'Produto criado',
+      content: {
+        'application/json': {
+          schema: successMessageSchema,
+          example: { status: 'success', message: 'Produto criado com sucesso' },
+        },
+      },
+    },
+    400: responses.validationError,
+    401: employeeOnly,
+    404: categoryNotFound,
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/products/{id}',
+  tags,
+  summary: 'Atualiza um produto',
+  description: 'Somente funcionários.',
+  security,
+  request: { params: idParamSchema, body },
+  responses: {
+    204: responses.noContent,
+    400: responses.validationError,
+    401: employeeOnly,
+    404: {
+      description: 'Produto ou categoria não encontrados',
+      content: {
+        'application/json': {
+          schema: errorResponseSchema,
+          examples: {
+            produto: {
+              value: { status: 'error', message: 'Produto não encontrado' },
+            },
+            categoria: {
+              value: { status: 'error', message: 'Categoria não encontrada' },
+            },
+          },
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/products/{id}',
+  tags,
+  summary: 'Remove um produto',
+  description:
+    'Somente funcionários. Remove também as imagens do produto e seus arquivos.',
+  security,
+  request: { params: idParamSchema },
+  responses: {
+    204: responses.noContent,
+    401: employeeOnly,
+    404: productNotFound,
+  },
+});
