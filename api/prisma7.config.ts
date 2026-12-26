@@ -8,6 +8,7 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
+    seed: 'tsx ./src/infrastructure/seeds/employee.seed.ts',
   },
   datasource: {
     url: env.DATABASE_URL,
