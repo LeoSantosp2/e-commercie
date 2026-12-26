@@ -83,14 +83,17 @@ model Customer {
 }
 
 model Address {
-  id          String    @id @default(uuid())
-  address     String?
-  number      Int?
-  city        String?
-  state       String?   @db.VarChar(2)
-  customerId  String    @map("customer_id")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  id           String    @id @default(uuid())
+  address      String?
+  number       Int?
+  complement   String?
+  neighborhood String?
+  zipCode      String?   @map("zip_code") @db.VarChar(8)
+  city         String?
+  state        String?   @db.VarChar(2)
+  customerId   String    @map("customer_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   customer    Customer  @relation(fields: [customerId], references: [userId], onDelete: Cascade)
 
