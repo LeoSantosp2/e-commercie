@@ -30,6 +30,7 @@ export type UpdateCustomerData = Omit<CustomerData, 'email' | 'password'>;
 export interface CustomerRepository {
   listAll: () => Promise<Customer[]>;
   listOne: (id: string) => Promise<Customer | null>;
+  existsById: (id: string) => Promise<boolean>;
   existsByEmail: (email: string) => Promise<boolean>;
   existsByCpf: (cpf: string, ignoreCustomerId?: string) => Promise<boolean>;
   create: (newCustomer: CreateCustomerData) => Promise<void>;
