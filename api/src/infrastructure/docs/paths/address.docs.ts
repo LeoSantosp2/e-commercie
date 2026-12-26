@@ -46,31 +46,24 @@ const addressParamsSchema = customerIdParamSchema.extend({
 const tags = ['Endereços'];
 const security = [{ [bearerAuth.name]: [] }];
 const notFound = responses.notFound('Endereço não encontrado');
-const unauthorized = {
-  description: 'Não autenticado ou usuário não é cliente',
+const unauthorized = responses.unauthorized();
+const forbidden = {
+  description:
+    'Usuário não é cliente ou o customerId da rota não é o do usuário autenticado',
   content: {
     'application/json': {
       schema: errorResponseSchema,
       examples: {
-        semToken: {
-          value: { status: 'error', message: 'Token de acesso não informado' },
-        },
         naoCliente: {
           value: {
             status: 'error',
             message: 'Acesso permitido somente para clientes',
           },
         },
+        naoDono: {
+          value: { status: 'error', message: 'Acesso negado' },
+        },
       },
-    },
-  },
-};
-const forbidden = {
-  description: 'O customerId da rota não é o do usuário autenticado',
-  content: {
-    'application/json': {
-      schema: errorResponseSchema,
-      example: { status: 'error', message: 'Acesso negado' },
     },
   },
 };

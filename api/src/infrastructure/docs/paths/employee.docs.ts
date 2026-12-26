@@ -123,7 +123,8 @@ registry.registerPath({
       },
     },
     400: responses.validationError,
-    401: responses.unauthorized('Acesso permitido somente para funcionários'),
+    401: unauthorized,
+    403: responses.forbidden('Acesso permitido somente para funcionários'),
     409: {
       description: 'E-mail já cadastrado por outro usuário',
       content: {

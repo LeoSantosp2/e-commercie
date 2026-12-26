@@ -75,7 +75,8 @@ const tags = ['Produtos'];
 const security = [{ [bearerAuth.name]: [] }];
 const productNotFound = responses.notFound('Produto não encontrado');
 const categoryNotFound = responses.notFound('Categoria não encontrada');
-const employeeOnly = responses.unauthorized(
+const unauthorized = responses.unauthorized();
+const employeeOnly = responses.forbidden(
   'Acesso permitido somente para funcionários',
 );
 const body = {
@@ -119,7 +120,8 @@ registry.registerPath({
       },
     },
     400: responses.validationError,
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: categoryNotFound,
   },
 });
@@ -135,7 +137,8 @@ registry.registerPath({
   responses: {
     204: responses.noContent,
     400: responses.validationError,
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: {
       description: 'Produto ou categoria não encontrados',
       content: {
@@ -166,7 +169,8 @@ registry.registerPath({
   request: { params: idParamSchema },
   responses: {
     204: responses.noContent,
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: productNotFound,
   },
 });

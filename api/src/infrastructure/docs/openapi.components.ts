@@ -57,7 +57,11 @@ export const responses = {
     content: { 'application/json': { schema: validationErrorSchema } },
   },
   unauthorized: (message = 'Token de acesso não informado') => ({
-    description: 'Não autenticado ou sem permissão',
+    description: 'Não autenticado',
+    content: errorContent(message),
+  }),
+  forbidden: (message: string) => ({
+    description: 'Sem permissão para acessar o recurso',
     content: errorContent(message),
   }),
   notFound: (message: string) => ({

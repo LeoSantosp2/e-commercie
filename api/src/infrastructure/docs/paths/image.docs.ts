@@ -61,7 +61,8 @@ const tags = ['Imagens'];
 const security = [{ [bearerAuth.name]: [] }];
 const productNotFound = responses.notFound('Produto não encontrado');
 const imageNotFound = responses.notFound('Imagem não encontrada');
-const employeeOnly = responses.unauthorized(
+const unauthorized = responses.unauthorized();
+const employeeOnly = responses.forbidden(
   'Acesso permitido somente para funcionários',
 );
 const errorExample = (message: string, details?: unknown) => ({
@@ -137,7 +138,8 @@ registry.registerPath({
         },
       },
     },
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: productNotFound,
   },
 });
@@ -181,7 +183,8 @@ registry.registerPath({
         },
       },
     },
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: imageNotFound,
   },
 });
@@ -198,7 +201,8 @@ registry.registerPath({
   request: { params: idParamSchema },
   responses: {
     204: responses.noContent,
-    401: employeeOnly,
+    401: unauthorized,
+    403: employeeOnly,
     404: imageNotFound,
   },
 });
