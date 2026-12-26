@@ -21,6 +21,7 @@ export type UpdateEmployeeData = Pick<EmployeeData, 'name'>;
 export interface EmployeeRepository {
   listAll: () => Promise<Employee[]>;
   listOne: (id: string) => Promise<Employee | null>;
+  existsById: (id: string) => Promise<boolean>;
   existsByEmail: (email: string) => Promise<boolean>;
   create: (newEmployee: CreateEmployeeData) => Promise<void>;
   update: (id: string, employee: UpdateEmployeeData) => Promise<void>;

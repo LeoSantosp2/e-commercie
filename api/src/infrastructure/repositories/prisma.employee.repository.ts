@@ -48,6 +48,15 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
     };
   }
 
+  async existsById(id: string) {
+    const employee = await prisma.employee.findUnique({
+      where: { userId: id },
+      select: { userId: true },
+    });
+
+    return !!employee;
+  }
+
   async existsByEmail(email: string) {
     const user = await prisma.user.findUnique({
       where: { email },
