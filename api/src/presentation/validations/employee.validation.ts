@@ -8,3 +8,7 @@ export const employeeSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido')),
   password: z.string().min(8, 'A senha deve ter no mínimo 8 caracteres'),
 });
+
+export const updateEmployeeSchema = employeeSchema.pick({
+  name: true,
+});

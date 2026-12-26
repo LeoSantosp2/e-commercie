@@ -5,6 +5,7 @@ import { PrismaEmployeeRepository } from '@/infrastructure/repositories/prisma.e
 import { ListAllUseCase } from '@/application/use-case/employee/listAll.useCase';
 import { ListOneUseCase } from '@/application/use-case/employee/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/employee/create.useCase';
+import { UpdateUseCase } from '@/application/use-case/employee/update.useCase';
 
 import { BcryptPasswordHasher } from '@/infrastructure/security/bcrypt.password.hasher';
 
@@ -12,7 +13,10 @@ import { EmployeeController } from '@/presentation/controllers/employee.controll
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
 
-import { employeeSchema } from '@/presentation/validations/employee.validation';
+import {
+  employeeSchema,
+  updateEmployeeSchema,
+} from '@/presentation/validations/employee.validation';
 
 const employeeRepository = new PrismaEmployeeRepository();
 const passwordHasher = new BcryptPasswordHasher();
@@ -20,11 +24,13 @@ const passwordHasher = new BcryptPasswordHasher();
 const listAllUseCase = new ListAllUseCase(employeeRepository);
 const listOneUseCase = new ListOneUseCase(employeeRepository);
 const createUseCase = new CreateUseCase(employeeRepository, passwordHasher);
+const updateUseCase = new UpdateUseCase(employeeRepository);
 
 const employeeController = new EmployeeController(
   listAllUseCase,
   listOneUseCase,
   createUseCase,
+  updateUseCase,
 );
 
 const router = Router();
@@ -35,6 +41,11 @@ router.post(
   '/users/employees',
   validateBody(employeeSchema),
   employeeController.POST,
+);
+router.put(
+  '/users/employees/:id',
+  validateBody(updateEmployeeSchema),
+  employeeController.PUT,
 );
 
 export default router;

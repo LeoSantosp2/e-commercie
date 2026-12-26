@@ -3,14 +3,19 @@ import { Request, Response } from 'express';
 import { ListAllUseCase } from '@/application/use-case/employee/listAll.useCase';
 import { ListOneUseCase } from '@/application/use-case/employee/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/employee/create.useCase';
+import { UpdateUseCase } from '@/application/use-case/employee/update.useCase';
 
-import { EmployeeData } from '@/domain/entities/employee.entity';
+import {
+  EmployeeData,
+  UpdateEmployeeData,
+} from '@/domain/entities/employee.entity';
 
 export class EmployeeController {
   constructor(
     protected readonly listAllUseCase: ListAllUseCase,
     protected readonly listOneUseCase: ListOneUseCase,
     protected readonly createUseCase: CreateUseCase,
+    protected readonly updateUseCase: UpdateUseCase,
   ) {}
 
   GET = async (req: Request, res: Response) => {
@@ -36,5 +41,14 @@ export class EmployeeController {
       status: 'success',
       message: 'Funcionário criado com sucesso',
     });
+  };
+
+  PUT = async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const body = req.body as UpdateEmployeeData;
+
+    await this.updateUseCase.execute(id, body);
+
+    return res.status(204).send();
   };
 }
