@@ -7,7 +7,9 @@ import customerRouter from '@/presentation/routes/customer.router';
 import addressRouter from '@/presentation/routes/address.router';
 import employeeRouter from '@/presentation/routes/employee.router';
 import authRouter from '@/presentation/routes/auth.router';
+import docsRouter from '@/presentation/routes/docs.router';
 
+import env from '@/infrastructure/config/env';
 import { UPLOADS_DIR } from '@/infrastructure/config/multer';
 
 import { errorHandler } from '@/presentation/middlewares/error.handler';
@@ -29,6 +31,12 @@ class App {
 
   routes() {
     this.app.use('/api/health', (req, res) => res.send({ status: 'ok' }));
+
+    // Documentação disponível somente em ambiente de desenvolvimento
+    if (env.NODE_ENV === 'development') {
+      this.app.use('/api', docsRouter);
+    }
+
     this.app.use('/api', categoryRouter);
     this.app.use('/api', productRouter);
     this.app.use('/api', imageRouter);
