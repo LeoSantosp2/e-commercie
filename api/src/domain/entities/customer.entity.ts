@@ -1,12 +1,4 @@
-export interface Address {
-  id: string;
-  address: string | null;
-  number: number | null;
-  city: string | null;
-  state: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { Address } from '@/domain/entities/address.entity';
 
 export interface Customer {
   id: string;
