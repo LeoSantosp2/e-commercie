@@ -48,6 +48,10 @@ const errorContent = (example: string) => ({
 });
 
 export const responses = {
+  badRequest: (message: string) => ({
+    description: 'Requisição inválida',
+    content: errorContent(message),
+  }),
   validationError: {
     description: 'Dados inválidos',
     content: { 'application/json': { schema: validationErrorSchema } },
