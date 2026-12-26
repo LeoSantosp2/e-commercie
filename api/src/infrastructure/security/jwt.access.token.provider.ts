@@ -18,8 +18,14 @@ export class JwtAccessTokenProvider implements AccessTokenProvider {
   }
 
   verify(token: string) {
-    const { sub } = jwt.verify(token, env.JWT_ACCESS_SECRET) as jwt.JwtPayload;
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, {
+      algorithms: ['HS256'],
+    });
 
-    return { sub: sub as string };
+    if (typeof payload === 'string' || typeof payload.sub !== 'string') {
+      throw new Error('Payload do token inválido');
+    }
+
+    return { sub: payload.sub };
   }
 }
