@@ -5,6 +5,7 @@ import { PrismaCustomerRepository } from '@/infrastructure/repositories/prisma.c
 
 import { CreateUseCase } from '@/application/use-case/address/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/address/update.useCase';
+import { DeleteUseCase } from '@/application/use-case/address/delete.useCase';
 
 import { AddressController } from '@/presentation/controllers/address.controller';
 
@@ -16,10 +17,14 @@ const addressRepository = new PrismaAddressRepository();
 const customerRepository = new PrismaCustomerRepository();
 
 const createUseCase = new CreateUseCase(addressRepository, customerRepository);
-
 const updateUseCase = new UpdateUseCase(addressRepository);
+const deleteUseCase = new DeleteUseCase(addressRepository);
 
-const addressController = new AddressController(createUseCase, updateUseCase);
+const addressController = new AddressController(
+  createUseCase,
+  updateUseCase,
+  deleteUseCase,
+);
 
 const router = Router();
 
@@ -32,6 +37,10 @@ router.put(
   '/users/customers/:customerId/address/:addressId',
   validateBody(addressSchema),
   addressController.PUT,
+);
+router.delete(
+  '/users/customers/:customerId/address/:addressId',
+  addressController.DELETE,
 );
 
 export default router;

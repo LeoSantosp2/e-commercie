@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 
 import { CreateUseCase } from '@/application/use-case/address/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/address/update.useCase';
+import { DeleteUseCase } from '@/application/use-case/address/delete.useCase';
 
 import { AddressData } from '@/domain/entities/address.entity';
 
@@ -9,6 +10,7 @@ export class AddressController {
   constructor(
     protected readonly createUseCase: CreateUseCase,
     protected readonly updateUseCase: UpdateUseCase,
+    protected readonly deleteUseCase: DeleteUseCase,
   ) {}
 
   POST = async (req: Request, res: Response) => {
@@ -29,6 +31,15 @@ export class AddressController {
     const body = req.body as AddressData;
 
     await this.updateUseCase.execute(customerId, addressId, body);
+
+    return res.status(204).send();
+  };
+
+  DELETE = async (req: Request, res: Response) => {
+    const customerId = req.params.customerId as string;
+    const addressId = req.params.addressId as string;
+
+    await this.deleteUseCase.execute(customerId, addressId);
 
     return res.status(204).send();
   };
