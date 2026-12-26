@@ -25,4 +25,5 @@ export interface AddressRepository {
   listOne: (customerId: string, id: string) => Promise<Address | null>;
   create: (customerId: string, newAddress: AddressData) => Promise<void>;
   update: (id: string, address: AddressData) => Promise<void>;
+  delete: (id: string) => Promise<void>;
 }

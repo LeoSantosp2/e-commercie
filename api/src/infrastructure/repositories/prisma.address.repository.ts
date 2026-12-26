@@ -36,4 +36,8 @@ export class PrismaAddressRepository implements AddressRepository {
       data: { ...address, complement: complement ?? null },
     });
   }
+
+  async delete(id: string) {
+    await prisma.address.delete({ where: { id } });
+  }
 }
