@@ -10,6 +10,7 @@ import '@/infrastructure/docs/paths/category.docs';
 import '@/infrastructure/docs/paths/product.docs';
 import '@/infrastructure/docs/paths/image.docs';
 import '@/infrastructure/docs/paths/customer.docs';
+import '@/infrastructure/docs/paths/address.docs';
 
 // Gera o documento OpenAPI a partir de tudo que foi registrado no registry
 export const generateOpenApiDocument = () =>
