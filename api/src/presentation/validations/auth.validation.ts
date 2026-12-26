@@ -13,3 +13,5 @@ export const refreshSchema = z.object({
     .trim()
     .min(1, 'O refresh token não pode estar vazio'),
 });
+
+export const logoutSchema = refreshSchema;

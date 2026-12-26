@@ -6,6 +6,7 @@ import { PrismaAuthRepository } from '@/infrastructure/repositories/prisma.auth.
 
 import { LoginUseCase } from '@/application/use-case/auth/login.useCase';
 import { RefreshUseCase } from '@/application/use-case/auth/refresh.useCase';
+import { LogoutUseCase } from '@/application/use-case/auth/logout.useCase';
 
 import { BcryptPasswordHasher } from '@/infrastructure/security/bcrypt.password.hasher';
 import { JwtAccessTokenProvider } from '@/infrastructure/security/jwt.access.token.provider';
@@ -18,6 +19,7 @@ import { validateBody } from '@/presentation/middlewares/validate.body';
 import {
   loginSchema,
   refreshSchema,
+  logoutSchema,
 } from '@/presentation/validations/auth.validation';
 
 const authRepository = new PrismaAuthRepository();
@@ -40,7 +42,13 @@ const refreshUseCase = new RefreshUseCase(
   env.REFRESH_TOKEN_EXPIRES_IN_DAYS,
 );
 
-const authController = new AuthController(loginUseCase, refreshUseCase);
+const logoutUseCase = new LogoutUseCase(authRepository, refreshTokenProvider);
+
+const authController = new AuthController(
+  loginUseCase,
+  refreshUseCase,
+  logoutUseCase,
+);
 
 const router = Router();
 
@@ -50,5 +58,6 @@ router.post(
   validateBody(refreshSchema),
   authController.REFRESH,
 );
+router.post('/auth/logout', validateBody(logoutSchema), authController.LOGOUT);
 
 export default router;
