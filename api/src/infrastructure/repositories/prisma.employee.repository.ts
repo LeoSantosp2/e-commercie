@@ -1,6 +1,9 @@
 import prisma from '../config/prisma';
 
-import { EmployeeRepository } from '@/domain/entities/employee.entity';
+import {
+  EmployeeRepository,
+  CreateEmployeeData,
+} from '@/domain/entities/employee.entity';
 
 const selectEmployee = {
   userId: true,
@@ -42,5 +45,25 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
       email: user.email,
       ...rest,
     };
+  }
+
+  async existsByEmail(email: string) {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    return !!user;
+  }
+
+  async create({ name, email, passwordHash }: CreateEmployeeData) {
+    await prisma.user.create({
+      data: {
+        name,
+        email,
+        passwordHash,
+        employee: { create: {} },
+      },
+    });
   }
 }
