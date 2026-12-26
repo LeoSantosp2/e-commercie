@@ -52,3 +52,54 @@ model Image {
 
   @@map("images")
 }
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  customer     Customer?
+
+  @@map("users")
+}
+
+model Customer {
+  userId      String    @id @map("user_id")
+  cpf         String?   @unique
+  phoneNumber String?   @map("phone_number")
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  addresses    Address[]
+
+  @@map("customers")
+}
+
+model Address {
+  id          String    @id @default(uuid())
+  address     String?
+  number      Int?
+  city        String?
+  state       String?   @db.VarChar(2)
+  customerId  String    @map("customer_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  customer    Customer  @relation(fields: [customerId], references: [userId], onDelete: Cascade)
+
+  @@map("addresses")
+}
+
+model Employee {
+  userId      String    @id @map("user_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("employees")
+}
