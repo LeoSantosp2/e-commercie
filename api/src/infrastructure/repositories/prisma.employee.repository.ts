@@ -25,4 +25,22 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
       ...rest,
     }));
   }
+
+  async listOne(id: string) {
+    const employee = await prisma.employee.findUnique({
+      where: { userId: id },
+      select: selectEmployee,
+    });
+
+    if (!employee) return null;
+
+    const { userId, user, ...rest } = employee;
+
+    return {
+      id: userId,
+      name: user.name,
+      email: user.email,
+      ...rest,
+    };
+  }
 }

@@ -8,4 +8,5 @@ export interface Employee {
 
 export interface EmployeeRepository {
   listAll: () => Promise<Employee[]>;
+  listOne: (id: string) => Promise<Employee | null>;
 }
