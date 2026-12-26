@@ -35,7 +35,7 @@ const categoryController = new CategoryController(
   deleteUseCase,
 );
 
-// Somente funcionários podem acessar as rotas de categorias
+// Somente funcionários podem gerenciar categorias; a leitura é pública
 const employeeOnly = [
   ensureAuthenticated(new JwtAccessTokenProvider()),
   ensureEmployee(new PrismaEmployeeRepository()),
@@ -43,8 +43,8 @@ const employeeOnly = [
 
 const router = Router();
 
-router.get('/categories', ...employeeOnly, categoryController.GET);
-router.get('/categories/:id', ...employeeOnly, categoryController.SHOW);
+router.get('/categories', categoryController.GET);
+router.get('/categories/:id', categoryController.SHOW);
 router.post(
   '/categories',
   ...employeeOnly,
