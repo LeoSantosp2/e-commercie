@@ -20,7 +20,23 @@ export interface Customer {
   updatedAt: Date;
 }
 
+export interface CustomerData {
+  name: string;
+  email: string;
+  password: string;
+  cpf?: string;
+  phoneNumber?: string;
+  dateOfBirth?: Date;
+}
+
+export type CreateCustomerData = Omit<CustomerData, 'password'> & {
+  passwordHash: string;
+};
+
 export interface CustomerRepository {
   listAll: () => Promise<Customer[]>;
   listOne: (id: string) => Promise<Customer | null>;
+  existsByEmail: (email: string) => Promise<boolean>;
+  existsByCpf: (cpf: string) => Promise<boolean>;
+  create: (newCustomer: CreateCustomerData) => Promise<void>;
 }

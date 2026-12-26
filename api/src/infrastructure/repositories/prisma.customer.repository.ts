@@ -1,6 +1,9 @@
 import prisma from '../config/prisma';
 
-import { CustomerRepository } from '@/domain/entities/customer.entity';
+import {
+  CustomerRepository,
+  CreateCustomerData,
+} from '@/domain/entities/customer.entity';
 
 const selectCustomer = {
   userId: true,
@@ -56,5 +59,47 @@ export class PrismaCustomerRepository implements CustomerRepository {
       email: user.email,
       ...rest,
     };
+  }
+
+  async existsByEmail(email: string) {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    return !!user;
+  }
+
+  async existsByCpf(cpf: string) {
+    const customer = await prisma.customer.findUnique({
+      where: { cpf },
+      select: { userId: true },
+    });
+
+    return !!customer;
+  }
+
+  async create({
+    name,
+    email,
+    passwordHash,
+    cpf,
+    phoneNumber,
+    dateOfBirth,
+  }: CreateCustomerData) {
+    await prisma.user.create({
+      data: {
+        name,
+        email,
+        passwordHash,
+        customer: {
+          create: {
+            cpf: cpf ?? null,
+            phoneNumber: phoneNumber ?? null,
+            dateOfBirth: dateOfBirth ?? null,
+          },
+        },
+      },
+    });
   }
 }
