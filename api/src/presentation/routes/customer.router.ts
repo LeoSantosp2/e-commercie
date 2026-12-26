@@ -9,10 +9,13 @@ import { UpdateUseCase } from '@/application/use-case/customer/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/customer/delete.useCase';
 
 import { BcryptPasswordHasher } from '@/infrastructure/security/bcrypt.password.hasher';
+import { JwtAccessTokenProvider } from '@/infrastructure/security/jwt.access.token.provider';
 
 import { CustomerController } from '@/presentation/controllers/customer.controller';
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
+import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
+import { ensureOwner } from '@/presentation/middlewares/ensure.owner';
 
 import {
   customerSchema,
@@ -36,10 +39,17 @@ const customerController = new CustomerController(
   deleteUseCase,
 );
 
+const authenticate = ensureAuthenticated(new JwtAccessTokenProvider());
+
 const router = Router();
 
-router.get('/users/customers', customerController.GET);
-router.get('/users/customers/:id', customerController.SHOW);
+router.get('/users/customers', authenticate, customerController.GET);
+router.get(
+  '/users/customers/:id',
+  authenticate,
+  ensureOwner(),
+  customerController.SHOW,
+);
 router.post(
   '/users/customers',
   validateBody(customerSchema),
@@ -47,9 +57,16 @@ router.post(
 );
 router.put(
   '/users/customers/:id',
+  authenticate,
+  ensureOwner(),
   validateBody(updateCustomerSchema),
   customerController.PUT,
 );
-router.delete('/users/customers/:id', customerController.DELETE);
+router.delete(
+  '/users/customers/:id',
+  authenticate,
+  ensureOwner(),
+  customerController.DELETE,
+);
 
 export default router;
