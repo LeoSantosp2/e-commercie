@@ -3,6 +3,7 @@ import prisma from '../config/prisma';
 import {
   CustomerRepository,
   CreateCustomerData,
+  UpdateCustomerData,
 } from '@/domain/entities/customer.entity';
 
 const selectCustomer = {
@@ -70,13 +71,13 @@ export class PrismaCustomerRepository implements CustomerRepository {
     return !!user;
   }
 
-  async existsByCpf(cpf: string) {
+  async existsByCpf(cpf: string, ignoreCustomerId?: string) {
     const customer = await prisma.customer.findUnique({
       where: { cpf },
       select: { userId: true },
     });
 
-    return !!customer;
+    return !!customer && customer.userId !== ignoreCustomerId;
   }
 
   async create({
@@ -98,6 +99,23 @@ export class PrismaCustomerRepository implements CustomerRepository {
             phoneNumber: phoneNumber ?? null,
             dateOfBirth: dateOfBirth ?? null,
           },
+        },
+      },
+    });
+  }
+
+  async update(
+    id: string,
+    { name, cpf, phoneNumber, dateOfBirth }: UpdateCustomerData,
+  ) {
+    await prisma.customer.update({
+      where: { userId: id },
+      data: {
+        cpf: cpf ?? null,
+        phoneNumber: phoneNumber ?? null,
+        dateOfBirth: dateOfBirth ?? null,
+        user: {
+          update: { name },
         },
       },
     });
