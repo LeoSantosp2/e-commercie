@@ -22,4 +22,36 @@ export class PrismaAuthRepository implements AuthRepository {
       data: { userId, tokenHash, expiresAt },
     });
   }
+
+  async findRefreshTokenByHash(tokenHash: string) {
+    return await prisma.refreshToken.findUnique({ where: { tokenHash } });
+  }
+
+  async rotateRefreshToken(
+    currentTokenId: string,
+    { userId, tokenHash, expiresAt }: CreateRefreshTokenData,
+  ) {
+    return await prisma.$transaction(async (tx) => {
+      // O filtro por revokedAt evita que duas requisições simultâneas usem o mesmo token
+      const { count } = await tx.refreshToken.updateMany({
+        where: { id: currentTokenId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      if (count === 0) return false;
+
+      await tx.refreshToken.create({
+        data: { userId, tokenHash, expiresAt },
+      });
+
+      return true;
+    });
+  }
+
+  async revokeAllRefreshTokensByUser(userId: string) {
+    await prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
 }

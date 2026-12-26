@@ -18,6 +18,15 @@ export interface LoginResponse {
   refreshToken: string;
 }
 
+export interface RefreshData {
+  refreshToken: string;
+}
+
+export interface RefreshResponse {
+  accessToken: string;
+  refreshToken: string;
+}
+
 export interface RefreshToken {
   id: string;
   userId: string;
@@ -35,4 +44,11 @@ export type CreateRefreshTokenData = Pick<
 export interface AuthRepository {
   findUserByEmail: (email: string) => Promise<AuthUser | null>;
   createRefreshToken: (data: CreateRefreshTokenData) => Promise<void>;
+  findRefreshTokenByHash: (tokenHash: string) => Promise<RefreshToken | null>;
+  // Revoga o token atual e cria o novo. Retorna false se o token já tiver sido revogado.
+  rotateRefreshToken: (
+    currentTokenId: string,
+    newToken: CreateRefreshTokenData,
+  ) => Promise<boolean>;
+  revokeAllRefreshTokensByUser: (userId: string) => Promise<void>;
 }
