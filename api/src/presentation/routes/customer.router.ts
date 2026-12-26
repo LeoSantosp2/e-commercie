@@ -16,6 +16,7 @@ import { CustomerController } from '@/presentation/controllers/customer.controll
 import { validateBody } from '@/presentation/middlewares/validate.body';
 import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
 import { ensureOwner } from '@/presentation/middlewares/ensure.owner';
+import { ensureNonProduction } from '@/presentation/middlewares/ensure.non.production';
 
 import {
   customerSchema,
@@ -43,7 +44,7 @@ const authenticate = ensureAuthenticated(new JwtAccessTokenProvider());
 
 const router = Router();
 
-router.get('/users/customers', authenticate, customerController.GET);
+router.get('/users/customers', ensureNonProduction, customerController.GET);
 router.get(
   '/users/customers/:id',
   authenticate,
