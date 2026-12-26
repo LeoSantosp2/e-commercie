@@ -3,6 +3,9 @@ import { MulterError } from 'multer';
 
 import { AppError } from '@/domain/errors/app.error';
 
+const isBodyParserError = (err: Error, type: string) =>
+  'type' in err && err.type === type;
+
 export const errorHandler = (
   err: Error,
   req: Request,
@@ -15,6 +18,21 @@ export const errorHandler = (
       status: 'error',
       message: err.message,
       details: err.details,
+    });
+  }
+
+  // Erros lançados pelo body-parser (express.json e express.urlencoded)
+  if (isBodyParserError(err, 'entity.parse.failed')) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'JSON malformatado',
+    });
+  }
+
+  if (isBodyParserError(err, 'entity.too.large')) {
+    return res.status(413).json({
+      status: 'error',
+      message: 'Corpo da requisição excede o limite de 2MB',
     });
   }
 
