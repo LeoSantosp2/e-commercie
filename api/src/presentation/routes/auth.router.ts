@@ -5,6 +5,7 @@ import env from '@/infrastructure/config/env';
 import { PrismaAuthRepository } from '@/infrastructure/repositories/prisma.auth.repository';
 
 import { LoginUseCase } from '@/application/use-case/auth/login.useCase';
+import { RefreshUseCase } from '@/application/use-case/auth/refresh.useCase';
 
 import { BcryptPasswordHasher } from '@/infrastructure/security/bcrypt.password.hasher';
 import { JwtAccessTokenProvider } from '@/infrastructure/security/jwt.access.token.provider';
@@ -14,7 +15,10 @@ import { AuthController } from '@/presentation/controllers/auth.controller';
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
 
-import { loginSchema } from '@/presentation/validations/auth.validation';
+import {
+  loginSchema,
+  refreshSchema,
+} from '@/presentation/validations/auth.validation';
 
 const authRepository = new PrismaAuthRepository();
 const passwordHasher = new BcryptPasswordHasher();
@@ -29,10 +33,22 @@ const loginUseCase = new LoginUseCase(
   env.REFRESH_TOKEN_EXPIRES_IN_DAYS,
 );
 
-const authController = new AuthController(loginUseCase);
+const refreshUseCase = new RefreshUseCase(
+  authRepository,
+  accessTokenProvider,
+  refreshTokenProvider,
+  env.REFRESH_TOKEN_EXPIRES_IN_DAYS,
+);
+
+const authController = new AuthController(loginUseCase, refreshUseCase);
 
 const router = Router();
 
 router.post('/auth/login', validateBody(loginSchema), authController.LOGIN);
+router.post(
+  '/auth/refresh',
+  validateBody(refreshSchema),
+  authController.REFRESH,
+);
 
 export default router;
