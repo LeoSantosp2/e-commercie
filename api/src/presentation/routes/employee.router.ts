@@ -6,6 +6,7 @@ import { ListAllUseCase } from '@/application/use-case/employee/listAll.useCase'
 import { ListOneUseCase } from '@/application/use-case/employee/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/employee/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/employee/update.useCase';
+import { DeleteUseCase } from '@/application/use-case/employee/delete.useCase';
 
 import { BcryptPasswordHasher } from '@/infrastructure/security/bcrypt.password.hasher';
 
@@ -25,12 +26,14 @@ const listAllUseCase = new ListAllUseCase(employeeRepository);
 const listOneUseCase = new ListOneUseCase(employeeRepository);
 const createUseCase = new CreateUseCase(employeeRepository, passwordHasher);
 const updateUseCase = new UpdateUseCase(employeeRepository);
+const deleteUseCase = new DeleteUseCase(employeeRepository);
 
 const employeeController = new EmployeeController(
   listAllUseCase,
   listOneUseCase,
   createUseCase,
   updateUseCase,
+  deleteUseCase,
 );
 
 const router = Router();
@@ -47,5 +50,6 @@ router.put(
   validateBody(updateEmployeeSchema),
   employeeController.PUT,
 );
+router.delete('/users/employees/:id', employeeController.DELETE);
 
 export default router;

@@ -4,6 +4,7 @@ import { ListAllUseCase } from '@/application/use-case/employee/listAll.useCase'
 import { ListOneUseCase } from '@/application/use-case/employee/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/employee/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/employee/update.useCase';
+import { DeleteUseCase } from '@/application/use-case/employee/delete.useCase';
 
 import {
   EmployeeData,
@@ -16,6 +17,7 @@ export class EmployeeController {
     protected readonly listOneUseCase: ListOneUseCase,
     protected readonly createUseCase: CreateUseCase,
     protected readonly updateUseCase: UpdateUseCase,
+    protected readonly deleteUseCase: DeleteUseCase,
   ) {}
 
   GET = async (req: Request, res: Response) => {
@@ -48,6 +50,14 @@ export class EmployeeController {
     const body = req.body as UpdateEmployeeData;
 
     await this.updateUseCase.execute(id, body);
+
+    return res.status(204).send();
+  };
+
+  DELETE = async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+
+    await this.deleteUseCase.execute(id);
 
     return res.status(204).send();
   };
