@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const onlyDigits = (value: string) => value.replace(/\D/g, '');
+import { onlyDigits } from '@/presentation/validations/helpers';
 
 export const addressSchema = z.object({
   address: z
