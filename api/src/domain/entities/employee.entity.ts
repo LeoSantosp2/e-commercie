@@ -16,9 +16,12 @@ export type CreateEmployeeData = Omit<EmployeeData, 'password'> & {
   passwordHash: string;
 };
 
+export type UpdateEmployeeData = Pick<EmployeeData, 'name'>;
+
 export interface EmployeeRepository {
   listAll: () => Promise<Employee[]>;
   listOne: (id: string) => Promise<Employee | null>;
   existsByEmail: (email: string) => Promise<boolean>;
   create: (newEmployee: CreateEmployeeData) => Promise<void>;
+  update: (id: string, employee: UpdateEmployeeData) => Promise<void>;
 }

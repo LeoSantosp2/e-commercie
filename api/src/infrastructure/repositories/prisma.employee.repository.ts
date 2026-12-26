@@ -3,6 +3,7 @@ import prisma from '../config/prisma';
 import {
   EmployeeRepository,
   CreateEmployeeData,
+  UpdateEmployeeData,
 } from '@/domain/entities/employee.entity';
 
 const selectEmployee = {
@@ -63,6 +64,17 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
         email,
         passwordHash,
         employee: { create: {} },
+      },
+    });
+  }
+
+  async update(id: string, { name }: UpdateEmployeeData) {
+    await prisma.employee.update({
+      where: { userId: id },
+      data: {
+        user: {
+          update: { name },
+        },
       },
     });
   }
