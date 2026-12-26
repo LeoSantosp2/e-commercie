@@ -3,7 +3,6 @@ import { Router } from 'express';
 import { upload } from '@/infrastructure/config/multer';
 import { PrismaImageRepository } from '@/infrastructure/repositories/prisma.image.repository';
 import { PrismaProductRepository } from '@/infrastructure/repositories/prisma.product.repository';
-import { PrismaEmployeeRepository } from '@/infrastructure/repositories/prisma.employee.repository';
 import { DiskImageStorage } from '@/infrastructure/storage/disk.image.storage';
 
 import { ListByProductUseCase } from '@/application/use-case/image/listByProduct.useCase';
@@ -11,13 +10,10 @@ import { CreateUseCase } from '@/application/use-case/image/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/image/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/image/delete.useCase';
 
-import { JwtAccessTokenProvider } from '@/infrastructure/security/jwt.access.token.provider';
-
 import { ImageController } from '@/presentation/controllers/image.controller';
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
-import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
-import { ensureEmployee } from '@/presentation/middlewares/ensure.employee';
+import { employeeOnly } from '@/presentation/middlewares/employee.only';
 
 import { imageSchema } from '@/presentation/validations/image.validation';
 
@@ -46,14 +42,9 @@ const imageController = new ImageController(
   deleteUseCase,
 );
 
-// Somente funcionários podem gerenciar imagens; a listagem é pública
-const employeeOnly = [
-  ensureAuthenticated(new JwtAccessTokenProvider()),
-  ensureEmployee(new PrismaEmployeeRepository()),
-];
-
 const router = Router();
 
+// Somente funcionários podem gerenciar imagens; a listagem é pública
 router.get('/products/:productId/images', imageController.GET);
 router.post(
   '/products/:productId/images',

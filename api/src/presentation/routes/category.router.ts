@@ -1,7 +1,6 @@
 import { Router } from 'express';
 
 import { PrismaCategoryRepository } from '@/infrastructure/repositories/prisma.category.repository';
-import { PrismaEmployeeRepository } from '@/infrastructure/repositories/prisma.employee.repository';
 
 import { ListAllUseCase } from '@/application/use-case/category/listAll.useCase';
 import { ListOneUseCase } from '@/application/use-case/category/listOne.useCase';
@@ -9,13 +8,10 @@ import { CreateUseCase } from '@/application/use-case/category/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/category/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/category/delete.useCase';
 
-import { JwtAccessTokenProvider } from '@/infrastructure/security/jwt.access.token.provider';
-
 import { CategoryController } from '@/presentation/controllers/category.controller';
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
-import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
-import { ensureEmployee } from '@/presentation/middlewares/ensure.employee';
+import { employeeOnly } from '@/presentation/middlewares/employee.only';
 
 import { categorySchema } from '@/presentation/validations/category.validation';
 
@@ -35,14 +31,9 @@ const categoryController = new CategoryController(
   deleteUseCase,
 );
 
-// Somente funcionários podem gerenciar categorias; a leitura é pública
-const employeeOnly = [
-  ensureAuthenticated(new JwtAccessTokenProvider()),
-  ensureEmployee(new PrismaEmployeeRepository()),
-];
-
 const router = Router();
 
+// Somente funcionários podem gerenciar categorias; a leitura é pública
 router.get('/categories', categoryController.GET);
 router.get('/categories/:id', categoryController.SHOW);
 router.post(
