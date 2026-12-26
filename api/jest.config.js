@@ -28,7 +28,9 @@ module.exports = {
   // Carrega as variáveis de ambiente de teste antes de qualquer módulo
   setupFiles: ['<rootDir>/tests/setup/env.ts'],
 
-  clearMocks: true,
+  // Zera chamadas e implementações dos mocks antes de cada teste, evitando que
+  // um mockResolvedValue de um teste vaze para o próximo
+  resetMocks: true,
   restoreMocks: true,
 
   collectCoverageFrom: [
