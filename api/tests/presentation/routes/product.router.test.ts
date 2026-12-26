@@ -1,0 +1,172 @@
+import request from 'supertest';
+
+import { PrismaCategoryRepository } from '@/infrastructure/repositories/prisma.category.repository';
+import { PrismaEmployeeRepository } from '@/infrastructure/repositories/prisma.employee.repository';
+import { PrismaImageRepository } from '@/infrastructure/repositories/prisma.image.repository';
+import { PrismaProductRepository } from '@/infrastructure/repositories/prisma.product.repository';
+import { DiskImageStorage } from '@/infrastructure/storage/disk.image.storage';
+import router from '@/presentation/routes/product.router';
+
+import { asJson, bearer, makeRouterApp } from '../../helpers/app';
+import {
+  IDS,
+  makeCategory,
+  makeImage,
+  makeProduct,
+} from '../../helpers/fixtures';
+
+jest.mock('@/infrastructure/repositories/prisma.category.repository');
+jest.mock('@/infrastructure/repositories/prisma.employee.repository');
+jest.mock('@/infrastructure/repositories/prisma.image.repository');
+jest.mock('@/infrastructure/repositories/prisma.product.repository');
+jest.mock('@/infrastructure/storage/disk.image.storage');
+
+const categories = jest.mocked(PrismaCategoryRepository.prototype);
+const employees = jest.mocked(PrismaEmployeeRepository.prototype);
+const images = jest.mocked(PrismaImageRepository.prototype);
+const products = jest.mocked(PrismaProductRepository.prototype);
+const storage = jest.mocked(DiskImageStorage.prototype);
+
+const app = makeRouterApp(router);
+const auth = bearer(IDS.employee);
+
+const body = {
+  name: 'Notebook',
+  description: 'Notebook com 16GB de RAM',
+  price: 499990,
+  categoryId: IDS.category,
+};
+
+describe('product router', () => {
+  beforeEach(() => {
+    employees.existsById.mockResolvedValue(true);
+  });
+
+  describe('GET /api/products', () => {
+    it('should list a page of products without authentication', async () => {
+      const list = [makeProduct()];
+      products.listAll.mockResolvedValue([list, 1]);
+
+      const response = await request(app).get('/api/products?skip=0&limit=10');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ data: asJson(list), total: 1 });
+      expect(products.listAll).toHaveBeenCalledWith(0, 10, {
+        categoryId: undefined,
+      });
+    });
+
+    it('should filter by an existing category', async () => {
+      categories.listOne.mockResolvedValue(makeCategory());
+      products.listAll.mockResolvedValue([[], 0]);
+
+      const response = await request(app).get(
+        `/api/products?skip=0&limit=10&categoryId=${IDS.category}`,
+      );
+
+      expect(response.status).toBe(200);
+      expect(categories.listOne).toHaveBeenCalledWith(IDS.category);
+    });
+
+    it('should answer 400 without skip and limit', async () => {
+      const response = await request(app).get('/api/products');
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe('skip ou limit inválido');
+    });
+  });
+
+  describe('POST /api/products', () => {
+    it('should create the product', async () => {
+      categories.listOne.mockResolvedValue(makeCategory());
+
+      const response = await request(app)
+        .post('/api/products')
+        .set('Authorization', auth)
+        .send(body);
+
+      expect(response.status).toBe(201);
+      expect(response.body.message).toBe('Produto criado com sucesso');
+      expect(products.create).toHaveBeenCalledWith(body);
+    });
+
+    it('should answer 404 when the category does not exist', async () => {
+      categories.listOne.mockResolvedValue(null);
+
+      const response = await request(app)
+        .post('/api/products')
+        .set('Authorization', auth)
+        .send(body);
+
+      expect(response.status).toBe(404);
+      expect(products.create).not.toHaveBeenCalled();
+    });
+
+    it('should answer 400 for an invalid body', async () => {
+      const response = await request(app)
+        .post('/api/products')
+        .set('Authorization', auth)
+        .send({ ...body, price: 0 });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('should answer 403 when the user is not an employee', async () => {
+      employees.existsById.mockResolvedValue(false);
+
+      const response = await request(app)
+        .post('/api/products')
+        .set('Authorization', auth)
+        .send(body);
+
+      expect(response.status).toBe(403);
+    });
+  });
+
+  describe('PUT /api/products/:id', () => {
+    it('should update the product', async () => {
+      products.listOne.mockResolvedValue(makeProduct());
+      categories.listOne.mockResolvedValue(makeCategory());
+
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .set('Authorization', auth)
+        .send(body);
+
+      expect(response.status).toBe(204);
+      expect(products.update).toHaveBeenCalledWith(IDS.product, body);
+    });
+
+    it('should answer 400 for an invalid body', async () => {
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .set('Authorization', auth)
+        .send({});
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('DELETE /api/products/:id', () => {
+    it('should delete the product and its image files', async () => {
+      products.listOne.mockResolvedValue(makeProduct());
+      images.listByProduct.mockResolvedValue([makeImage()]);
+
+      const response = await request(app)
+        .delete(`/api/products/${IDS.product}`)
+        .set('Authorization', auth);
+
+      expect(response.status).toBe(204);
+      expect(products.delete).toHaveBeenCalledWith(IDS.product);
+      expect(storage.delete).toHaveBeenCalledWith(['image.jpg']);
+    });
+
+    it('should answer 401 without a token', async () => {
+      const response = await request(app).delete(
+        `/api/products/${IDS.product}`,
+      );
+
+      expect(response.status).toBe(401);
+    });
+  });
+});

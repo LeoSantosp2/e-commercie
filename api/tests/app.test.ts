@@ -1,0 +1,106 @@
+import request from 'supertest';
+
+import app from '@/app';
+
+// O app inteiro é carregado, mas nenhuma query chega ao banco
+jest.mock('@/infrastructure/config/prisma', () =>
+  jest.requireActual('./helpers/prisma.mock').prismaMockModule(),
+);
+
+const ALLOWED_ORIGIN = process.env.CORS_ORIGIN as string;
+
+describe('app', () => {
+  it('GET /api/health should return status ok', async () => {
+    const response = await request(app).get('/api/health');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  describe('CORS', () => {
+    it('should allow the configured origin', async () => {
+      const response = await request(app)
+        .get('/api/health')
+        .set('Origin', ALLOWED_ORIGIN);
+
+      expect(response.headers['access-control-allow-origin']).toBe(
+        ALLOWED_ORIGIN,
+      );
+    });
+
+    it('should not allow other origins', async () => {
+      const response = await request(app)
+        .get('/api/health')
+        .set('Origin', 'http://evil.com');
+
+      expect(response.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
+  describe('body parsing', () => {
+    it('should answer 400 for malformed JSON', async () => {
+      const response = await request(app)
+        .post('/api/auth/logout')
+        .set('Content-Type', 'application/json')
+        .send('{"refreshToken":');
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        status: 'error',
+        message: 'JSON malformatado',
+      });
+    });
+
+    it('should answer 413 for a JSON body over 2MB', async () => {
+      const response = await request(app)
+        .post('/api/auth/logout')
+        .send({ refreshToken: 'x'.repeat(2 * 1024 * 1024 + 1) });
+
+      expect(response.status).toBe(413);
+      expect(response.body.message).toBe(
+        'Corpo da requisição excede o limite de 2MB',
+      );
+    });
+
+    it('should answer 413 for an urlencoded body over 2MB', async () => {
+      const response = await request(app)
+        .post('/api/auth/logout')
+        .type('form')
+        .send(`refreshToken=${'x'.repeat(2 * 1024 * 1024 + 1)}`);
+
+      expect(response.status).toBe(413);
+    });
+  });
+
+  it('should not expose the docs outside development', async () => {
+    const response = await request(app).get('/api/docs.json');
+
+    expect(response.status).toBe(404);
+  });
+
+  it('should answer 404 for a missing upload', async () => {
+    const response = await request(app).get('/uploads/missing.jpg');
+
+    expect(response.status).toBe(404);
+  });
+
+  it('should expose the docs in development', async () => {
+    let devApp: typeof app | undefined;
+
+    jest.isolateModules(() => {
+      const actualEnv = jest.requireActual('@/infrastructure/config/env');
+
+      jest.doMock('@/infrastructure/config/env', () => ({
+        __esModule: true,
+        default: { ...actualEnv.default, NODE_ENV: 'development' },
+      }));
+
+      devApp = jest.requireActual('@/app').default;
+    });
+
+    const response = await request(devApp!).get('/api/docs.json');
+
+    expect(response.status).toBe(200);
+    expect(response.body.openapi).toMatch(/^3\./);
+  });
+});

@@ -1,0 +1,30 @@
+import request from 'supertest';
+
+import router from '@/presentation/routes/docs.router';
+
+import { makeRouterApp } from '../../helpers/app';
+
+const app = makeRouterApp(router);
+
+describe('docs router', () => {
+  it('GET /api/docs.json should return the OpenAPI document', async () => {
+    const response = await request(app).get('/api/docs.json');
+
+    expect(response.status).toBe(200);
+    expect(response.body.openapi).toMatch(/^3\./);
+    expect(response.body.paths).toEqual(expect.any(Object));
+    expect(Object.keys(response.body.paths).length).toBeGreaterThan(0);
+  });
+
+  it('GET /api/docs/ should serve the Swagger UI pointing to docs.json', async () => {
+    const page = await request(app).get('/api/docs/');
+
+    expect(page.status).toBe(200);
+    expect(page.headers['content-type']).toMatch(/text\/html/);
+
+    const init = await request(app).get('/api/docs/swagger-ui-init.js');
+
+    expect(init.status).toBe(200);
+    expect(init.text).toContain('/api/docs.json');
+  });
+});
