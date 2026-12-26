@@ -3,14 +3,19 @@ import { Request, Response } from 'express';
 import { ListAllUseCase } from '@/application/use-case/customer/listAll.useCase';
 import { ListOneUseCase } from '@/application/use-case/customer/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/customer/create.useCase';
+import { UpdateUseCase } from '@/application/use-case/customer/update.useCase';
 
-import { CustomerData } from '@/domain/entities/customer.entity';
+import {
+  CustomerData,
+  UpdateCustomerData,
+} from '@/domain/entities/customer.entity';
 
 export class CustomerController {
   constructor(
     protected readonly listAllUseCase: ListAllUseCase,
     protected readonly listOneUseCase: ListOneUseCase,
     protected readonly createUseCase: CreateUseCase,
+    protected readonly updateUseCase: UpdateUseCase,
   ) {}
 
   GET = async (req: Request, res: Response) => {
@@ -36,5 +41,14 @@ export class CustomerController {
       status: 'success',
       message: 'Cliente criado com sucesso',
     });
+  };
+
+  PUT = async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const body = req.body as UpdateCustomerData;
+
+    await this.updateUseCase.execute(id, body);
+
+    return res.status(204).send();
   };
 }

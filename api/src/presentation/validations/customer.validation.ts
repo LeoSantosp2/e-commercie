@@ -3,7 +3,10 @@ import { z } from 'zod';
 const onlyDigits = (value: string) => value.replace(/\D/g, '');
 
 export const customerSchema = z.object({
-  name: z.string().trim().min(1, 'O nome não pode estar vazio'),
+  name: z
+    .string('O nome é obrigatório')
+    .trim()
+    .min(1, 'O nome não pode estar vazio'),
   email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido')),
   password: z.string().min(8, 'A senha deve ter no mínimo 8 caracteres'),
   cpf: z
@@ -20,4 +23,11 @@ export const customerSchema = z.object({
     .date('Data de nascimento inválida (use AAAA-MM-DD)')
     .transform((value) => new Date(value))
     .optional(),
+});
+
+export const updateCustomerSchema = customerSchema.pick({
+  name: true,
+  cpf: true,
+  phoneNumber: true,
+  dateOfBirth: true,
 });
