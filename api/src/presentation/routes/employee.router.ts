@@ -15,6 +15,7 @@ import { EmployeeController } from '@/presentation/controllers/employee.controll
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
 import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
+import { ensureEmployee } from '@/presentation/middlewares/ensure.employee';
 import { ensureOwner } from '@/presentation/middlewares/ensure.owner';
 import { ensureNonProduction } from '@/presentation/middlewares/ensure.non.production';
 
@@ -51,8 +52,11 @@ router.get(
   ensureOwner(),
   employeeController.SHOW,
 );
+// Somente funcionários podem cadastrar novos funcionários
 router.post(
   '/users/employees',
+  authenticate,
+  ensureEmployee(employeeRepository),
   validateBody(employeeSchema),
   employeeController.POST,
 );
