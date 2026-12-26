@@ -22,4 +22,5 @@ export interface Customer {
 
 export interface CustomerRepository {
   listAll: () => Promise<Customer[]>;
+  listOne: (id: string) => Promise<Customer | null>;
 }

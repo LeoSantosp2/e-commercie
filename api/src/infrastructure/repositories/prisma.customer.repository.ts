@@ -39,4 +39,22 @@ export class PrismaCustomerRepository implements CustomerRepository {
       ...rest,
     }));
   }
+
+  async listOne(id: string) {
+    const customer = await prisma.customer.findUnique({
+      where: { userId: id },
+      select: selectCustomer,
+    });
+
+    if (!customer) return null;
+
+    const { userId, user, ...rest } = customer;
+
+    return {
+      id: userId,
+      name: user.name,
+      email: user.email,
+      ...rest,
+    };
+  }
 }
