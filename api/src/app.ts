@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 
 import categoryRouter from '@/presentation/routes/category.router';
 import productRouter from '@/presentation/routes/product.router';
@@ -14,6 +15,9 @@ import { UPLOADS_DIR } from '@/infrastructure/config/multer';
 
 import { errorHandler } from '@/presentation/middlewares/error.handler';
 
+// Tamanho máximo do body em JSON e urlencoded (uploads usam o limite do multer)
+const BODY_LIMIT = '2mb';
+
 class App {
   public app: express.Application;
 
@@ -25,8 +29,9 @@ class App {
   }
 
   middlewares() {
-    this.app.use(express.json());
-    this.app.use(express.urlencoded({ extended: true }));
+    this.app.use(cors({ origin: env.CORS_ORIGIN }));
+    this.app.use(express.json({ limit: BODY_LIMIT }));
+    this.app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT }));
   }
 
   routes() {
