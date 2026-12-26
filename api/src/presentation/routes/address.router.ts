@@ -46,24 +46,24 @@ const customerOnly = [
 const router = Router();
 
 router.get(
-  '/users/customers/:customerId/address',
+  '/users/customers/:customerId/addresses',
   ...customerOnly,
   addressController.GET,
 );
 router.post(
-  '/users/customers/:customerId/address',
+  '/users/customers/:customerId/addresses',
   ...customerOnly,
   validateBody(addressSchema),
   addressController.POST,
 );
 router.put(
-  '/users/customers/:customerId/address/:addressId',
+  '/users/customers/:customerId/addresses/:addressId',
   ...customerOnly,
   validateBody(addressSchema),
   addressController.PUT,
 );
 router.delete(
-  '/users/customers/:customerId/address/:addressId',
+  '/users/customers/:customerId/addresses/:addressId',
   ...customerOnly,
   addressController.DELETE,
 );
