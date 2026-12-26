@@ -6,6 +6,8 @@ import {
   UpdateCustomerData,
 } from '@/domain/entities/customer.entity';
 
+import { selectAddress, selectUser, flattenUser } from './prisma.selects';
+
 const selectCustomer = {
   userId: true,
   cpf: true,
@@ -13,23 +15,8 @@ const selectCustomer = {
   dateOfBirth: true,
   createdAt: true,
   updatedAt: true,
-  user: {
-    select: { name: true, email: true },
-  },
-  addresses: {
-    select: {
-      id: true,
-      address: true,
-      number: true,
-      complement: true,
-      neighborhood: true,
-      zipCode: true,
-      city: true,
-      state: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  },
+  user: selectUser,
+  addresses: { select: selectAddress },
 } as const;
 
 export class PrismaCustomerRepository implements CustomerRepository {
@@ -39,12 +26,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
       orderBy: { createdAt: 'desc' },
     });
 
-    return customers.map(({ userId, user, ...rest }) => ({
-      id: userId,
-      name: user.name,
-      email: user.email,
-      ...rest,
-    }));
+    return customers.map(flattenUser);
   }
 
   async listOne(id: string) {
@@ -53,16 +35,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
       select: selectCustomer,
     });
 
-    if (!customer) return null;
-
-    const { userId, user, ...rest } = customer;
-
-    return {
-      id: userId,
-      name: user.name,
-      email: user.email,
-      ...rest,
-    };
+    return customer ? flattenUser(customer) : null;
   }
 
   async existsById(id: string) {

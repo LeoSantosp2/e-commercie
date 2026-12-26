@@ -5,18 +5,7 @@ import {
   AddressData,
 } from '@/domain/entities/address.entity';
 
-const selectAddress = {
-  id: true,
-  address: true,
-  number: true,
-  complement: true,
-  neighborhood: true,
-  zipCode: true,
-  city: true,
-  state: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
+import { selectAddress } from './prisma.selects';
 
 export class PrismaAddressRepository implements AddressRepository {
   async listAll(customerId: string) {

@@ -6,13 +6,13 @@ import {
   UpdateEmployeeData,
 } from '@/domain/entities/employee.entity';
 
+import { selectUser, flattenUser } from './prisma.selects';
+
 const selectEmployee = {
   userId: true,
   createdAt: true,
   updatedAt: true,
-  user: {
-    select: { name: true, email: true },
-  },
+  user: selectUser,
 } as const;
 
 export class PrismaEmployeeRepository implements EmployeeRepository {
@@ -22,12 +22,7 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
       orderBy: { createdAt: 'desc' },
     });
 
-    return employees.map(({ userId, user, ...rest }) => ({
-      id: userId,
-      name: user.name,
-      email: user.email,
-      ...rest,
-    }));
+    return employees.map(flattenUser);
   }
 
   async listOne(id: string) {
@@ -36,16 +31,7 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
       select: selectEmployee,
     });
 
-    if (!employee) return null;
-
-    const { userId, user, ...rest } = employee;
-
-    return {
-      id: userId,
-      name: user.name,
-      email: user.email,
-      ...rest,
-    };
+    return employee ? flattenUser(employee) : null;
   }
 
   async existsById(id: string) {
