@@ -22,6 +22,7 @@ export interface AddressData {
 }
 
 export interface AddressRepository {
+  listAll: (customerId: string) => Promise<Address[]>;
   listOne: (customerId: string, id: string) => Promise<Address | null>;
   create: (customerId: string, newAddress: AddressData) => Promise<void>;
   update: (id: string, address: AddressData) => Promise<void>;

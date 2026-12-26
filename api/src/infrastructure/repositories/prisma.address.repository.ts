@@ -19,6 +19,14 @@ const selectAddress = {
 } as const;
 
 export class PrismaAddressRepository implements AddressRepository {
+  async listAll(customerId: string) {
+    return await prisma.address.findMany({
+      where: { customerId },
+      select: selectAddress,
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async listOne(customerId: string, id: string) {
     return await prisma.address.findFirst({
       where: { id, customerId },
