@@ -4,6 +4,9 @@ import env from '@/infrastructure/config/env';
 
 import { registry } from '@/infrastructure/docs/openapi.registry';
 
+// Cada arquivo registra suas rotas no registry ao ser importado
+import '@/infrastructure/docs/paths/health.docs';
+
 // Gera o documento OpenAPI a partir de tudo que foi registrado no registry
 export const generateOpenApiDocument = () =>
   new OpenApiGeneratorV3(registry.definitions).generateDocument({
