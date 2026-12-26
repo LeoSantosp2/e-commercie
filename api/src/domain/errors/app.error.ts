@@ -23,3 +23,9 @@ export class NotFoundError extends AppError {
     super(404, message, details);
   }
 }
+
+export class ConflictError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super(409, message, details);
+  }
+}
