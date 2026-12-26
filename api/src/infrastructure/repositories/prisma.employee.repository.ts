@@ -78,4 +78,20 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
       },
     });
   }
+
+  async delete(id: string) {
+    await prisma.$transaction(async (tx) => {
+      await tx.employee.delete({ where: { userId: id } });
+
+      // Se o usuário também for cliente, mantém o usuário
+      const customer = await tx.customer.findUnique({
+        where: { userId: id },
+        select: { userId: true },
+      });
+
+      if (!customer) {
+        await tx.user.delete({ where: { id } });
+      }
+    });
+  }
 }

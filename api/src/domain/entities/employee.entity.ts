@@ -24,4 +24,5 @@ export interface EmployeeRepository {
   existsByEmail: (email: string) => Promise<boolean>;
   create: (newEmployee: CreateEmployeeData) => Promise<void>;
   update: (id: string, employee: UpdateEmployeeData) => Promise<void>;
+  delete: (id: string) => Promise<void>;
 }
