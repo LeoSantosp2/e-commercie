@@ -2,11 +2,15 @@ import { Request, Response } from 'express';
 
 import { ListAllUseCase } from '@/application/use-case/customer/listAll.useCase';
 import { ListOneUseCase } from '@/application/use-case/customer/listOne.useCase';
+import { CreateUseCase } from '@/application/use-case/customer/create.useCase';
+
+import { CustomerData } from '@/domain/entities/customer.entity';
 
 export class CustomerController {
   constructor(
     protected readonly listAllUseCase: ListAllUseCase,
     protected readonly listOneUseCase: ListOneUseCase,
+    protected readonly createUseCase: CreateUseCase,
   ) {}
 
   GET = async (req: Request, res: Response) => {
@@ -21,5 +25,16 @@ export class CustomerController {
     const customer = await this.listOneUseCase.execute(id);
 
     return res.json(customer);
+  };
+
+  POST = async (req: Request, res: Response) => {
+    const body = req.body as CustomerData;
+
+    await this.createUseCase.execute(body);
+
+    return res.status(201).json({
+      status: 'success',
+      message: 'Cliente criado com sucesso',
+    });
   };
 }
