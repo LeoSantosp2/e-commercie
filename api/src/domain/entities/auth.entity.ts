@@ -22,6 +22,8 @@ export interface RefreshData {
   refreshToken: string;
 }
 
+export type LogoutData = RefreshData;
+
 export interface RefreshResponse {
   accessToken: string;
   refreshToken: string;
@@ -50,5 +52,6 @@ export interface AuthRepository {
     currentTokenId: string,
     newToken: CreateRefreshTokenData,
   ) => Promise<boolean>;
+  revokeRefreshToken: (tokenHash: string) => Promise<void>;
   revokeAllRefreshTokensByUser: (userId: string) => Promise<void>;
 }

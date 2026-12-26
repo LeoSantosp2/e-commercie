@@ -48,6 +48,13 @@ export class PrismaAuthRepository implements AuthRepository {
     });
   }
 
+  async revokeRefreshToken(tokenHash: string) {
+    await prisma.refreshToken.updateMany({
+      where: { tokenHash, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   async revokeAllRefreshTokensByUser(userId: string) {
     await prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null },
