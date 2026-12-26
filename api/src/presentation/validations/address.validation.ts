@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const onlyDigits = (value: string) => value.replace(/\D/g, '');
+
 export const addressSchema = z.object({
   address: z
     .string('O endereço é obrigatório')
@@ -9,6 +11,19 @@ export const addressSchema = z.object({
     .number('O número é obrigatório')
     .int('O número deve ser inteiro')
     .positive('O número deve ser maior que zero'),
+  complement: z
+    .string()
+    .trim()
+    .min(1, 'O complemento não pode estar vazio')
+    .optional(),
+  neighborhood: z
+    .string('O bairro é obrigatório')
+    .trim()
+    .min(1, 'O bairro não pode estar vazio'),
+  zipCode: z
+    .string('O CEP é obrigatório')
+    .transform(onlyDigits)
+    .pipe(z.string().length(8, 'O CEP deve ter 8 dígitos')),
   city: z
     .string('A cidade é obrigatória')
     .trim()
