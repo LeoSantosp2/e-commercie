@@ -3,6 +3,7 @@ import express from 'express';
 import categoryRouter from '@/presentation/routes/category.router';
 import productRouter from '@/presentation/routes/product.router';
 import imageRouter from '@/presentation/routes/image.router';
+import customerRouter from '@/presentation/routes/customer.router';
 
 import { UPLOADS_DIR } from '@/infrastructure/config/multer';
 
@@ -28,6 +29,7 @@ class App {
     this.app.use('/api', categoryRouter);
     this.app.use('/api', productRouter);
     this.app.use('/api', imageRouter);
+    this.app.use('/api', customerRouter);
     this.app.use('/uploads', express.static(UPLOADS_DIR));
   }
 }
