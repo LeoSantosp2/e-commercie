@@ -9,10 +9,14 @@ import { UpdateUseCase } from '@/application/use-case/employee/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/employee/delete.useCase';
 
 import { BcryptPasswordHasher } from '@/infrastructure/security/bcrypt.password.hasher';
+import { JwtAccessTokenProvider } from '@/infrastructure/security/jwt.access.token.provider';
 
 import { EmployeeController } from '@/presentation/controllers/employee.controller';
 
 import { validateBody } from '@/presentation/middlewares/validate.body';
+import { ensureAuthenticated } from '@/presentation/middlewares/ensure.authenticated';
+import { ensureOwner } from '@/presentation/middlewares/ensure.owner';
+import { ensureNonProduction } from '@/presentation/middlewares/ensure.non.production';
 
 import {
   employeeSchema,
@@ -36,10 +40,17 @@ const employeeController = new EmployeeController(
   deleteUseCase,
 );
 
+const authenticate = ensureAuthenticated(new JwtAccessTokenProvider());
+
 const router = Router();
 
-router.get('/users/employees', employeeController.GET);
-router.get('/users/employees/:id', employeeController.SHOW);
+router.get('/users/employees', ensureNonProduction, employeeController.GET);
+router.get(
+  '/users/employees/:id',
+  authenticate,
+  ensureOwner(),
+  employeeController.SHOW,
+);
 router.post(
   '/users/employees',
   validateBody(employeeSchema),
@@ -47,9 +58,16 @@ router.post(
 );
 router.put(
   '/users/employees/:id',
+  authenticate,
+  ensureOwner(),
   validateBody(updateEmployeeSchema),
   employeeController.PUT,
 );
-router.delete('/users/employees/:id', employeeController.DELETE);
+router.delete(
+  '/users/employees/:id',
+  authenticate,
+  ensureOwner(),
+  employeeController.DELETE,
+);
 
 export default router;
