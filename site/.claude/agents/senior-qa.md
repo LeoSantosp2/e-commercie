@@ -34,7 +34,7 @@ If Vitest is not installed, set it up only when the task asks for it. Otherwise,
 
 - `tests/` mirrors `src/`. Descriptions are in English (`should ...`); the interface text they look for is in Brazilian Portuguese.
 - Test what the user perceives: query by role, label or text, and interact with `user-event`. Use `data-testid` only as a last resort, and do not assert on Tailwind classes, internal state or large snapshots.
-- Tests never call the real API: mock `fetch` when testing services, and the services when testing everything else. Mock responses must match the contract in `../api/src`.
+- Tests never call the real API: mock `fetch` when testing services, and the services when testing everything else. Mock responses must match the contract in the API documentation (`/api/docs.json` on the running API, `http://localhost:3333` by default); do not read the code in `../api`. If the documentation is unavailable or unclear, report it instead of guessing.
 - Mock Next.js modules such as `next/headers` and `next/navigation` only where needed. `redirect` and `notFound` throw in Next.js, so their mocks must throw too.
 - Vitest does not support rendering `async` Server Components. Test their services, Server Actions and synchronous components directly, and report what only an end-to-end test would cover.
 
