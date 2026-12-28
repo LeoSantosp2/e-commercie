@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has a placeholder home page. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home page. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -23,11 +23,11 @@ Tests will use **Vitest** _(planned)_; it is not installed yet. Do not add Jest,
 `@/` maps to `src/`.
 
 - `app/`: routes only. A `page.tsx` reads params, sets metadata and renders a container.
-- `containers/<page>/` _(planned)_: the content of each page.
-- `components/<name>/` _(planned)_: UI shared between pages.
+- `containers/<page>/`: the content of each page.
+- `components/<name>/`: UI shared between pages.
 - `services/`: API calls. Pages and components do not call `fetch` directly.
 - `types/`: shared types.
-- `utils/` _(planned)_: shared helpers.
+- `utils/`: shared helpers.
 
 The previous front-end was removed in commit `0267570`. It can be consulted with `git show 0267570^:site/<path>`, but its code does not follow the rules below.
 
