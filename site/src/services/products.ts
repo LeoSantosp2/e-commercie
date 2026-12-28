@@ -14,6 +14,8 @@ const BATCH_SIZE = 100;
 
 export interface ProductFilters {
   categoryId?: string;
+  /** Parte do nome. A API diferencia acentos e não aceita texto vazio. */
+  name?: string;
   /** Só produtos com estoque disponível no tamanho. */
   size?: Size;
   /** Em centavos, inclusivo. */

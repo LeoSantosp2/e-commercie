@@ -31,14 +31,8 @@ export async function Shelves({ query }: { query: string }) {
 
   if (!query) return <Notice message="Ainda não há roupas nas prateleiras." />;
 
-  const scope = shelves.some(({ isPartial }) => isPartial)
-    ? ' entre as mais recentes'
-    : '';
-
   return (
-    <Notice
-      message={`Nenhuma roupa com esse nome${scope}. Tente outra palavra ou veja todas as prateleiras.`}
-    >
+    <Notice message="Nenhuma roupa com esse nome. Tente outra palavra ou veja todas as prateleiras.">
       <Link
         href="/"
         className="bg-foreground text-background inline-flex h-11 items-center rounded-full px-[22px] font-semibold"

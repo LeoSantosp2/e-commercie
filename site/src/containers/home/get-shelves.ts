@@ -9,43 +9,31 @@ import { normalizeText } from '@/utils/normalize-text';
 /** Máximo de peças exibidas em cada prateleira. */
 const SHELF_SIZE = 12;
 
-/** A API não tem busca: o filtro é feito nas peças mais recentes da categoria. */
-const SEARCH_SIZE = 100;
-
 export interface ShelfData {
   category: Category;
   items: ProductWithImage[];
-  /** Indica que a categoria tem mais peças do que as buscadas. */
-  isPartial: boolean;
 }
 
-async function getShelf(
-  category: Category,
-  search: string,
-): Promise<ShelfData> {
-  const { data, total } = await listProducts({
+async function getShelf(category: Category, query: string): Promise<ShelfData> {
+  // A busca pelo nome da categoria mostra a prateleira toda. Sem busca, o texto
+  // vazio está contido em qualquer nome
+  const matchesCategory = normalizeText(category.name).includes(
+    normalizeText(query),
+  );
+
+  const { data } = await listProducts({
     skip: 0,
-    limit: search ? SEARCH_SIZE : SHELF_SIZE,
+    limit: SHELF_SIZE,
     categoryId: category.id,
+    name: matchesCategory ? undefined : query,
   });
 
-  const products = data
-    .filter(({ name }) =>
-      normalizeText(`${name} ${category.name}`).includes(search),
-    )
-    .slice(0, SHELF_SIZE);
-
-  return {
-    category,
-    items: await addMainImages(products),
-    isPartial: total > data.length,
-  };
+  return { category, items: await addMainImages(data) };
 }
 
-/** Monta uma prateleira por categoria. */
+/** Monta uma prateleira por categoria. `query` deve vir sem espaços nas pontas. */
 export async function getShelves(query: string) {
-  const search = normalizeText(query);
   const categories = await listCategories();
 
-  return Promise.all(categories.map((category) => getShelf(category, search)));
+  return Promise.all(categories.map((category) => getShelf(category, query)));
 }
