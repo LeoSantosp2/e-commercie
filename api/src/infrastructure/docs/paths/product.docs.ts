@@ -8,21 +8,39 @@ import {
   successMessageSchema,
 } from '@/infrastructure/docs/openapi.components';
 
+import { SIZES } from '@/domain/entities/product.entity';
+
 import { productSchema } from '@/presentation/validations/product.validation';
 
 const productExample = {
-  name: 'Fone de ouvido Bluetooth',
-  description: 'Fone sem fio com cancelamento de ruído',
-  price: 29990,
+  name: 'Camiseta básica',
+  description: 'Camiseta de algodão com gola redonda',
+  price: 5990,
   categoryId: '3f1c2b9e-8a4d-4e2f-9b6a-1c2d3e4f5a6b',
+  stocks: [
+    { size: 'P', quantity: 10 },
+    { size: 'M', quantity: 5 },
+  ],
 };
 
 // Schemas de validação não possuem .openapi(); usa-se o .meta() do Zod
 const productBodySchema = productSchema.meta({
   id: 'ProductBody',
-  description: 'O preço é informado em centavos.',
+  description:
+    'O preço é informado em centavos. O estoque aceita no máximo um item por tamanho (P, M, G ou GG) e pode ser uma lista vazia.',
   example: productExample,
 });
+
+const stockResponseSchema = registry.register(
+  'Stock',
+  z.object({
+    size: z.enum(SIZES).openapi({ description: 'Tamanho', example: 'P' }),
+    quantity: z.number().int().min(0).openapi({
+      description: 'Quantidade em estoque do tamanho',
+      example: 10,
+    }),
+  }),
+);
 
 const productResponseSchema = registry.register(
   'Product',
@@ -33,6 +51,9 @@ const productResponseSchema = registry.register(
       description: z.string(),
       price: z.number().int().openapi({ description: 'Preço em centavos' }),
       categoryId: z.uuid(),
+      stocks: z.array(stockResponseSchema).openapi({
+        description: 'Estoque por tamanho, ordenado de P a GG',
+      }),
       createdAt: z.iso.datetime(),
       updatedAt: z.iso.datetime(),
     })
@@ -131,7 +152,8 @@ registry.registerPath({
   path: '/products/{id}',
   tags,
   summary: 'Atualiza um produto',
-  description: 'Somente funcionários.',
+  description:
+    'Somente funcionários. O estoque é substituído: tamanhos omitidos são removidos.',
   security,
   request: { params: idParamSchema, body },
   responses: {
