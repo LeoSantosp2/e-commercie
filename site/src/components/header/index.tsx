@@ -3,7 +3,12 @@ import Link from 'next/link';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 
-export function Header() {
+interface HeaderProps {
+  /** Campo de busca da página, exibido entre o logo e os botões. */
+  children?: React.ReactNode;
+}
+
+export function Header({ children }: HeaderProps) {
   return (
     <header className="px-gutter flex flex-wrap items-center justify-between gap-x-1 gap-y-3 py-5">
       <Link href="/" className="inline-flex min-h-11 items-center">
@@ -17,6 +22,7 @@ export function Header() {
           className="border-foreground w-[clamp(114px,100vw-238px,137px)] border-2 min-[481px]:w-[clamp(174px,13.2vw+42px,207px)]"
         />
       </Link>
+      {children}
       <div className="flex items-center min-[481px]:gap-1">
         <ThemeToggle />
         <Link
