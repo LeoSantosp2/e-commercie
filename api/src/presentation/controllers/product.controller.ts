@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 
 import { ListAllUseCase } from '@/application/use-case/product/listAll.useCase';
+import { ListOneUseCase } from '@/application/use-case/product/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/product/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/product/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/product/delete.useCase';
@@ -24,6 +25,7 @@ const parseName = (value: unknown) => {
 export class ProductController {
   constructor(
     protected readonly listAllUseCase: ListAllUseCase,
+    protected readonly listOneUseCase: ListOneUseCase,
     protected readonly createUseCase: CreateUseCase,
     protected readonly updateUseCase: UpdateUseCase,
     protected readonly deleteUseCase: DeleteUseCase,
@@ -43,6 +45,14 @@ export class ProductController {
     const products = await this.listAllUseCase.execute(skip, limit, filters);
 
     return res.json(products);
+  };
+
+  SHOW = async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+
+    const product = await this.listOneUseCase.execute(id);
+
+    return res.json(product);
   };
 
   POST = async (req: Request, res: Response) => {

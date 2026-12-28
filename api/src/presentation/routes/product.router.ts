@@ -6,6 +6,7 @@ import { PrismaImageRepository } from '@/infrastructure/repositories/prisma.imag
 import { DiskImageStorage } from '@/infrastructure/storage/disk.image.storage';
 
 import { ListAllUseCase } from '@/application/use-case/product/listAll.useCase';
+import { ListOneUseCase } from '@/application/use-case/product/listOne.useCase';
 import { CreateUseCase } from '@/application/use-case/product/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/product/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/product/delete.useCase';
@@ -26,6 +27,7 @@ const listAllUseCase = new ListAllUseCase(
   productRepository,
   categoryRepository,
 );
+const listOneUseCase = new ListOneUseCase(productRepository);
 const createUseCase = new CreateUseCase(productRepository, categoryRepository);
 const updateUseCase = new UpdateUseCase(productRepository, categoryRepository);
 const deleteUseCase = new DeleteUseCase(
@@ -36,6 +38,7 @@ const deleteUseCase = new DeleteUseCase(
 
 const productController = new ProductController(
   listAllUseCase,
+  listOneUseCase,
   createUseCase,
   updateUseCase,
   deleteUseCase,
@@ -43,8 +46,9 @@ const productController = new ProductController(
 
 const router = Router();
 
-// Somente funcionários podem gerenciar produtos; a listagem é pública
+// Somente funcionários podem gerenciar produtos; a leitura é pública
 router.get('/products', productController.GET);
+router.get('/products/:id', productController.SHOW);
 router.post(
   '/products',
   ...employeeOnly,
