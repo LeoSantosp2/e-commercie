@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
-/* The theme is chosen in the interface, not by the operating system. */
+/* O tema é escolhido na interface, não pelo sistema operacional. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-/* Tailwind's default colors, sizes and weights are removed on purpose, so that
-   only the values of the design are available. */
+/* As cores, os tamanhos e os pesos padrão do Tailwind são removidos de propósito,
+   para que só existam os valores do design. */
 @theme {
   --color-*: initial;
   --color-background: #f2f2f2;
@@ -21,7 +21,7 @@
   --color-accent-foreground: #ffffff;
   --color-danger: #b3261e;
 
-  /* Product shelves: the wall behind the clothes and the rail holding them. */
+  /* Prateleiras: a parede atrás das roupas e a arara que as segura. */
   --color-wall-blue: #c9dcf2;
   --color-wall-peach: #f3d9c2;
   --color-wall-green: #cfe6cf;
@@ -29,10 +29,13 @@
   --color-rail-peach: #d09e74;
   --color-rail-green: #86b587;
 
-  /* Same value in both themes. */
+  /* Mesmo valor nos dois temas. */
   --color-hanger: #8a8f96;
   --color-logo-dark: #121212;
   --color-logo-light: #f2f2f2;
+
+  /* Margem lateral das páginas. */
+  --spacing-gutter: clamp(1rem, 3.3vw, 3rem);
 
   --font-weight-*: initial;
   --font-weight-normal: 400;
@@ -40,7 +43,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* Sizes without a line height inherit 1.5 from the page. */
+  /* Tamanhos sem altura de linha herdam 1.5 da página. */
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-xs--line-height: calc(20 / 12);
@@ -67,7 +70,7 @@
   --text-logo: clamp(1rem, 1.6vw, 1.25rem);
   --text-logo--line-height: 1;
 
-  /* Page titles, fluid between mobile and desktop. */
+  /* Títulos de página, fluidos entre celular e desktop. */
   --text-title-sm: clamp(2.125rem, 3.2vw, 2.75rem);
   --text-title-sm--line-height: 1.08;
   --text-title-sm--letter-spacing: -0.04em;
@@ -101,7 +104,7 @@
     color-scheme: light;
   }
 
-  /* Set data-theme="dark" on <html> to use the dark theme. */
+  /* Definido no <html> pelo ThemeToggle. */
   [data-theme='dark'] {
     color-scheme: dark;
     --color-background: #121212;
@@ -124,5 +127,19 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
   }
 }

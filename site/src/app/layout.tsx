@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+
+import { ThemeScript } from '@/components/theme-toggle/theme-script';
 
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
+export const metadata: Metadata = {
+  title: { default: 'PayCommercie', template: '%s | PayCommercie' },
+  description: 'PayCommercie, sua loja de roupas online.',
+};
 
 export default function RootLayout({
   children,
@@ -10,8 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
-      <title>Model Project NextJs</title>
+    // O ThemeScript altera o `data-theme` antes da hidratação
+    <html lang="pt-BR" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>{children}</body>
     </html>
   );
