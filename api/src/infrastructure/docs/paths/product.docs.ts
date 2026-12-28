@@ -171,6 +171,21 @@ registry.registerPath({
 });
 
 registry.registerPath({
+  method: 'get',
+  path: '/products/{id}',
+  tags,
+  summary: 'Busca um produto pelo id',
+  request: { params: idParamSchema },
+  responses: {
+    200: {
+      description: 'Produto encontrado',
+      content: { 'application/json': { schema: productResponseSchema } },
+    },
+    404: productNotFound,
+  },
+});
+
+registry.registerPath({
   method: 'post',
   path: '/products',
   tags,
