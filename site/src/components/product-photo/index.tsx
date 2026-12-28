@@ -19,7 +19,7 @@ export function ProductPhoto({ image, className }: ProductPhotoProps) {
           alt=""
           fill
           sizes="290px"
-          className="object-cover"
+          className="object-contain object-top"
         />
       ) : (
         <svg
