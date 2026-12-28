@@ -1,1 +1,128 @@
 @import 'tailwindcss';
+
+/* The theme is chosen in the interface, not by the operating system. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Tailwind's default colors, sizes and weights are removed on purpose, so that
+   only the values of the design are available. */
+@theme {
+  --color-*: initial;
+  --color-background: #f2f2f2;
+  --color-foreground: #121212;
+  --color-muted: #595959;
+  --color-field: #ffffff;
+  --color-line: #dadada;
+  --color-tile: #e3e3e3;
+  --color-accent: #0f6b4a;
+  --color-accent-foreground: #ffffff;
+  --color-danger: #b3261e;
+
+  /* Product shelves: the wall behind the clothes and the rail holding them. */
+  --color-wall-blue: #c9dcf2;
+  --color-wall-peach: #f3d9c2;
+  --color-wall-green: #cfe6cf;
+  --color-rail-blue: #7fa3cc;
+  --color-rail-peach: #d09e74;
+  --color-rail-green: #86b587;
+
+  /* Same value in both themes. */
+  --color-hanger: #8a8f96;
+  --color-logo-dark: #121212;
+  --color-logo-light: #f2f2f2;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Sizes without a line height inherit 1.5 from the page. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(20 / 12);
+  --text-caption: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-compact: 0.9375rem;
+  --text-base: 1rem;
+  --text-input: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.2;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-panel: 1.625rem;
+  --text-panel--line-height: 1.08;
+  --text-panel--letter-spacing: -0.04em;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.2;
+  --text-3xl--letter-spacing: -0.025em;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 1.08;
+  --text-4xl--letter-spacing: -0.04em;
+
+  --text-logo: clamp(1rem, 1.6vw, 1.25rem);
+  --text-logo--line-height: 1;
+
+  /* Page titles, fluid between mobile and desktop. */
+  --text-title-sm: clamp(2.125rem, 3.2vw, 2.75rem);
+  --text-title-sm--line-height: 1.08;
+  --text-title-sm--letter-spacing: -0.04em;
+  --text-title-md: clamp(2.25rem, 3.6vw, 3.25rem);
+  --text-title-md--line-height: 1.08;
+  --text-title-md--letter-spacing: -0.04em;
+  --text-title-lg: clamp(2.25rem, 4.4vw, 4rem);
+  --text-title-lg--line-height: 1.08;
+  --text-title-lg--letter-spacing: -0.04em;
+  --text-title-xl: clamp(2.25rem, 5vw, 4.5rem);
+  --text-title-xl--line-height: 1.04;
+  --text-title-xl--letter-spacing: -0.045em;
+  --text-hero: clamp(2.5rem, 5.2vw, 4.75rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.04em;
+
+  --text-price: 1.25rem;
+  --text-price--letter-spacing: -0.02em;
+  --text-price-lg: 1.375rem;
+  --text-price-lg--letter-spacing: -0.02em;
+  --text-price-total: clamp(2.875rem, 4.4vw, 3.875rem);
+  --text-price-total--line-height: 1;
+  --text-price-total--letter-spacing: -0.05em;
+  --text-price-hero: clamp(3rem, 5vw, 4.25rem);
+  --text-price-hero--line-height: 1;
+  --text-price-hero--letter-spacing: -0.05em;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  /* Set data-theme="dark" on <html> to use the dark theme. */
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --color-background: #121212;
+    --color-foreground: #f2f2f2;
+    --color-muted: #a6a6a6;
+    --color-field: #262626;
+    --color-line: #3a3a3a;
+    --color-tile: #242424;
+    --color-accent: #6fd3ac;
+    --color-accent-foreground: #121212;
+    --color-danger: #ffb4a8;
+    --color-wall-blue: #1e2c3f;
+    --color-wall-peach: #3a291d;
+    --color-wall-green: #1f3325;
+    --color-rail-blue: #48648a;
+    --color-rail-peach: #8a6344;
+    --color-rail-green: #4b7352;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
