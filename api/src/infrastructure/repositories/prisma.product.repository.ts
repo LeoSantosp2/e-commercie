@@ -1,10 +1,19 @@
 import prisma from '../config/prisma';
+import { Prisma } from '../../generated/prisma/client';
 
 import {
   ProductRepository,
   ProductData,
   ProductFilters,
 } from '@/domain/entities/product.entity';
+
+// O enum é ordenado pela declaração no banco: P, M, G e GG
+const include = {
+  stocks: {
+    select: { size: true, quantity: true },
+    orderBy: { size: 'asc' },
+  },
+} satisfies Prisma.ProductInclude;
 
 export class PrismaProductRepository implements ProductRepository {
   async listAll(skip: number, limit: number, filters: ProductFilters) {
@@ -17,6 +26,7 @@ export class PrismaProductRepository implements ProductRepository {
         skip: skip,
         take: limit,
         where: where,
+        include,
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       }),
       prisma.product.count({
@@ -26,15 +36,31 @@ export class PrismaProductRepository implements ProductRepository {
   }
 
   async listOne(id: string) {
-    return await prisma.product.findUnique({ where: { id } });
+    return await prisma.product.findUnique({ where: { id }, include });
   }
 
-  async create(newProduct: ProductData) {
-    await prisma.product.create({ data: newProduct });
+  async create({ stocks, ...product }: ProductData) {
+    await prisma.product.create({
+      data: { ...product, stocks: { create: stocks } },
+    });
   }
 
-  async update(id: string, product: ProductData) {
-    await prisma.product.update({ data: product, where: { id } });
+  async update(id: string, { stocks, ...product }: ProductData) {
+    await prisma.product.update({
+      data: {
+        ...product,
+        // Substitui o estoque: remove os tamanhos omitidos e grava os demais
+        stocks: {
+          deleteMany: { size: { notIn: stocks.map((stock) => stock.size) } },
+          upsert: stocks.map(({ size, quantity }) => ({
+            where: { productId_size: { productId: id, size } },
+            create: { size, quantity },
+            update: { quantity },
+          })),
+        },
+      },
+      where: { id },
+    });
   }
 
   async delete(id: string) {

@@ -1,9 +1,19 @@
+export const SIZES = ['P', 'M', 'G', 'GG'] as const;
+
+export type Size = (typeof SIZES)[number];
+
+export interface Stock {
+  size: Size;
+  quantity: number;
+}
+
 export interface Product {
   id: string;
   name: string;
   description: string;
   price: number;
   categoryId: string;
+  stocks: Stock[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,6 +27,7 @@ export interface ProductData {
   description: string;
   price: number;
   categoryId: string;
+  stocks: Stock[];
 }
 
 export interface ProductRepository {
