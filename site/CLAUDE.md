@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home and category pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category and product pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -59,5 +59,5 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - The API enforces permissions. Hiding admin UI is not access control, and Server Actions must handle 401 and 403.
 
 **Known gaps in the API.** Do not invent endpoints; ask before working around these:
-- There are no cart, order, wishlist, coupon or review endpoints.
+- There are no cart, order, wishlist, coupon or review endpoints. The cart is kept in the browser: `src/utils/cart.ts` stores only product id, size and quantity in `localStorage`; read name, price and stock from the API.
 - Login and sign-up are limited to 5 requests per 20 minutes per IP. Since requests come from the Next.js server, all users would share that limit.
