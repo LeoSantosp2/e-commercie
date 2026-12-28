@@ -15,6 +15,19 @@ const body = {
   description: 'Notebook com 16GB de RAM',
   price: 499990,
   categoryId: IDS.category,
+  stocks: [
+    { size: 'P' as const, quantity: 10 },
+    { size: 'GG' as const, quantity: 0 },
+  ],
+};
+
+const { stocks, ...productData } = body;
+
+const include = {
+  stocks: {
+    select: { size: true, quantity: true },
+    orderBy: { size: 'asc' },
+  },
 };
 
 describe('PrismaProductRepository', () => {
@@ -37,6 +50,7 @@ describe('PrismaProductRepository', () => {
         skip: 10,
         take: 5,
         where: { categoryId: IDS.category },
+        include,
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       });
       expect(prisma.product.count).toHaveBeenCalledWith({
@@ -65,20 +79,60 @@ describe('PrismaProductRepository', () => {
     await expect(repository.listOne(IDS.product)).resolves.toBe(product);
     expect(prisma.product.findUnique).toHaveBeenCalledWith({
       where: { id: IDS.product },
+      include,
     });
   });
 
-  it('create should insert the product', async () => {
+  it('create should insert the product with its stocks', async () => {
     await repository.create(body);
 
-    expect(prisma.product.create).toHaveBeenCalledWith({ data: body });
+    expect(prisma.product.create).toHaveBeenCalledWith({
+      data: { ...productData, stocks: { create: stocks } },
+    });
   });
 
-  it('update should update the product by id', async () => {
+  it('create should insert the product without stocks when the list is empty', async () => {
+    await repository.create({ ...body, stocks: [] });
+
+    expect(prisma.product.create).toHaveBeenCalledWith({
+      data: { ...productData, stocks: { create: [] } },
+    });
+  });
+
+  it('update should update the product and replace its stocks', async () => {
     await repository.update(IDS.product, body);
 
     expect(prisma.product.update).toHaveBeenCalledWith({
-      data: body,
+      data: {
+        ...productData,
+        stocks: {
+          deleteMany: { size: { notIn: ['P', 'GG'] } },
+          upsert: [
+            {
+              where: { productId_size: { productId: IDS.product, size: 'P' } },
+              create: { size: 'P', quantity: 10 },
+              update: { quantity: 10 },
+            },
+            {
+              where: { productId_size: { productId: IDS.product, size: 'GG' } },
+              create: { size: 'GG', quantity: 0 },
+              update: { quantity: 0 },
+            },
+          ],
+        },
+      },
+      where: { id: IDS.product },
+    });
+  });
+
+  it('update should remove every stock when the list is empty', async () => {
+    await repository.update(IDS.product, { ...body, stocks: [] });
+
+    expect(prisma.product.update).toHaveBeenCalledWith({
+      data: {
+        ...productData,
+        stocks: { deleteMany: { size: { notIn: [] } }, upsert: [] },
+      },
       where: { id: IDS.product },
     });
   });

@@ -16,6 +16,7 @@ const MODELS = [
   'category',
   'product',
   'image',
+  'stock',
   'refreshToken',
 ] as const;
 

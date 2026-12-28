@@ -103,6 +103,7 @@ export const makeProduct = (overrides: Partial<Product> = {}): Product => ({
   description: 'Notebook com 16GB de RAM',
   price: 499990,
   categoryId: IDS.category,
+  stocks: [{ size: 'M', quantity: 10 }],
   createdAt,
   updatedAt,
   ...overrides,

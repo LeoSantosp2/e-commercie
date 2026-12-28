@@ -16,6 +16,18 @@ describe('docs router', () => {
     expect(Object.keys(response.body.paths).length).toBeGreaterThan(0);
   });
 
+  it('GET /api/docs.json should document the stocks of a product', async () => {
+    const response = await request(app).get('/api/docs.json');
+    const { ProductBody, Product, Stock } = response.body.components.schemas;
+
+    expect(ProductBody.required).toContain('stocks');
+    expect(Product.required).toContain('stocks');
+    expect(Product.properties.stocks.items).toEqual({
+      $ref: '#/components/schemas/Stock',
+    });
+    expect(Stock.properties.size.enum).toEqual(['P', 'M', 'G', 'GG']);
+  });
+
   it('GET /api/docs/ should serve the Swagger UI pointing to docs.json', async () => {
     const page = await request(app).get('/api/docs/');
 

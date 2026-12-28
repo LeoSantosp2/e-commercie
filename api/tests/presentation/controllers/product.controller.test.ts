@@ -13,6 +13,10 @@ const body = {
   description: 'Notebook com 16GB de RAM',
   price: 499990,
   categoryId: IDS.category,
+  stocks: [
+    { size: 'P' as const, quantity: 10 },
+    { size: 'GG' as const, quantity: 0 },
+  ],
 };
 
 describe('ProductController', () => {

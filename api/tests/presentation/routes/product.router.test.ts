@@ -35,6 +35,10 @@ const body = {
   description: 'Notebook com 16GB de RAM',
   price: 499990,
   categoryId: IDS.category,
+  stocks: [
+    { size: 'P' as const, quantity: 10 },
+    { size: 'GG' as const, quantity: 0 },
+  ],
 };
 
 describe('product router', () => {
@@ -109,6 +113,34 @@ describe('product router', () => {
         .send({ ...body, price: 0 });
 
       expect(response.status).toBe(400);
+      expect(products.create).not.toHaveBeenCalled();
+    });
+
+    it('should answer 400 for an invalid stock', async () => {
+      const response = await request(app)
+        .post('/api/products')
+        .set('Authorization', auth)
+        .send({ ...body, stocks: [{ size: 'XG', quantity: 1 }] });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        status: 'error',
+        message: 'Erro de validação',
+        details: [
+          expect.objectContaining({
+            path: ['stocks', 0, 'size'],
+            message: 'O tamanho deve ser P, M, G ou GG',
+          }),
+        ],
+      });
+      expect(products.create).not.toHaveBeenCalled();
+    });
+
+    it('should answer 401 without a token', async () => {
+      const response = await request(app).post('/api/products').send(body);
+
+      expect(response.status).toBe(401);
+      expect(products.create).not.toHaveBeenCalled();
     });
 
     it('should answer 403 when the user is not an employee', async () => {
@@ -120,6 +152,7 @@ describe('product router', () => {
         .send(body);
 
       expect(response.status).toBe(403);
+      expect(products.create).not.toHaveBeenCalled();
     });
   });
 
@@ -144,6 +177,79 @@ describe('product router', () => {
         .send({});
 
       expect(response.status).toBe(400);
+      expect(products.update).not.toHaveBeenCalled();
+    });
+
+    it('should accept an empty stock list', async () => {
+      products.listOne.mockResolvedValue(makeProduct());
+      categories.listOne.mockResolvedValue(makeCategory());
+
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .set('Authorization', auth)
+        .send({ ...body, stocks: [] });
+
+      expect(response.status).toBe(204);
+      expect(products.update).toHaveBeenCalledWith(IDS.product, {
+        ...body,
+        stocks: [],
+      });
+    });
+
+    it.each([
+      ['missing', undefined],
+      [
+        'repeated',
+        [
+          { size: 'P', quantity: 1 },
+          { size: 'P', quantity: 2 },
+        ],
+      ],
+    ])('should answer 400 for %s stocks', async (_, stocks) => {
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .set('Authorization', auth)
+        .send({ ...body, stocks });
+
+      expect(response.status).toBe(400);
+      expect(response.body.details).toEqual([
+        expect.objectContaining({ path: ['stocks'] }),
+      ]);
+      expect(products.update).not.toHaveBeenCalled();
+    });
+
+    it('should answer 404 when the product does not exist', async () => {
+      products.listOne.mockResolvedValue(null);
+      categories.listOne.mockResolvedValue(makeCategory());
+
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .set('Authorization', auth)
+        .send(body);
+
+      expect(response.status).toBe(404);
+      expect(products.update).not.toHaveBeenCalled();
+    });
+
+    it('should answer 401 without a token', async () => {
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .send(body);
+
+      expect(response.status).toBe(401);
+      expect(products.update).not.toHaveBeenCalled();
+    });
+
+    it('should answer 403 when the user is not an employee', async () => {
+      employees.existsById.mockResolvedValue(false);
+
+      const response = await request(app)
+        .put(`/api/products/${IDS.product}`)
+        .set('Authorization', auth)
+        .send(body);
+
+      expect(response.status).toBe(403);
+      expect(products.update).not.toHaveBeenCalled();
     });
   });
 
@@ -167,6 +273,18 @@ describe('product router', () => {
       );
 
       expect(response.status).toBe(401);
+      expect(products.delete).not.toHaveBeenCalled();
+    });
+
+    it('should answer 403 when the user is not an employee', async () => {
+      employees.existsById.mockResolvedValue(false);
+
+      const response = await request(app)
+        .delete(`/api/products/${IDS.product}`)
+        .set('Authorization', auth);
+
+      expect(response.status).toBe(403);
+      expect(products.delete).not.toHaveBeenCalled();
     });
   });
 });
