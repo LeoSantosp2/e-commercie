@@ -25,20 +25,21 @@ Tests will use **Vitest** _(planned)_; it is not installed yet. Do not add Jest,
 - `app/`: routes only. A `page.tsx` reads params, sets metadata and renders a container.
 - `containers/<page>/` _(planned)_: the content of each page.
 - `components/<name>/` _(planned)_: UI shared between pages.
-- `services/` _(planned)_: API calls. Pages and components do not call `fetch` directly.
-- `types/`, `utils/` _(planned)_: shared types and helpers.
+- `services/`: API calls. Pages and components do not call `fetch` directly.
+- `types/`: shared types.
+- `utils/` _(planned)_: shared helpers.
 
 The previous front-end was removed in commit `0267570`. It can be consulted with `git show 0267570^:site/<path>`, but its code does not follow the rules below.
 
 ## Conventions
 
-- Code, file names and commits are in English. Text shown to users is in **Brazilian Portuguese**.
+- Code, file names and commits are in English. Code comments (including JSDoc) and text shown to users are in **Brazilian Portuguese**.
 - URLs are in Portuguese: `/carrinho`, `/produto/[id]`.
 - Use Server Components by default. Add `'use client'` only for interactivity or browser APIs, on the smallest component possible.
 - Tailwind 4 is configured in CSS (`@theme` in `src/app/globals.css`). There is no `tailwind.config.js`; do not create one.
 - Commits follow Conventional Commits with a scope: `feat(site): ...`.
 
-## API integration _(planned)_
+## API integration
 
 Data is fetched on the server: reads in Server Components, mutations in Server Actions. The browser does not call the API directly.
 
@@ -50,7 +51,7 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - `price` is an integer in cents. Stock is per size: `P`, `M`, `G`, `GG`.
 - Products do not include images: fetch `/products/:productId/images`. Files are served at `/uploads/{storageKey}`, outside `/api`.
 
-**Authentication**
+**Authentication** _(planned)_
 - Login returns `accessToken` and `refreshToken` in the body. Store both in `httpOnly` cookies set by Next.js; never expose them to client code.
 - Refresh tokens are single use. Reusing one revokes all of the user's sessions, so avoid concurrent refreshes and always save the new pair.
 - Server Components cannot write cookies while rendering, so never refresh tokens there.
