@@ -1,10 +1,15 @@
 import {
+  MAX_INTEGER,
   ProductRepository,
   ProductFilters,
+  SIZES,
 } from '@/domain/entities/product.entity';
 import { CategoryRepository } from '@/domain/entities/category.entity';
 
 import { BadRequestError, NotFoundError } from '@/domain/errors/app.error';
+
+const isValidPrice = (price: number) =>
+  Number.isInteger(price) && price >= 0 && price <= MAX_INTEGER;
 
 export class ListAllUseCase {
   constructor(
@@ -15,6 +20,27 @@ export class ListAllUseCase {
   async execute(skip: number, limit: number, filters: ProductFilters) {
     if (!Number.isInteger(skip) || !Number.isInteger(limit)) {
       throw new BadRequestError('skip ou limit inválido');
+    }
+
+    const { size, minPrice, maxPrice } = filters;
+
+    if (size !== undefined && !SIZES.includes(size)) {
+      throw new BadRequestError('O tamanho deve ser P, M, G ou GG');
+    }
+
+    if (
+      (minPrice !== undefined && !isValidPrice(minPrice)) ||
+      (maxPrice !== undefined && !isValidPrice(maxPrice))
+    ) {
+      throw new BadRequestError('minPrice ou maxPrice inválido');
+    }
+
+    if (
+      minPrice !== undefined &&
+      maxPrice !== undefined &&
+      minPrice > maxPrice
+    ) {
+      throw new BadRequestError('minPrice não pode ser maior que maxPrice');
     }
 
     if (filters.categoryId) {

@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import { SIZES } from '@/domain/entities/product.entity';
-
-// Maior valor aceito por uma coluna INTEGER do PostgreSQL
-const MAX_INTEGER = 2147483647;
+import { MAX_INTEGER, SIZES } from '@/domain/entities/product.entity';
 
 const stockSchema = z.object({
   size: z.enum(SIZES, 'O tamanho deve ser P, M, G ou GG'),

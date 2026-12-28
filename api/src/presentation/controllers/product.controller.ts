@@ -5,7 +5,14 @@ import { CreateUseCase } from '@/application/use-case/product/create.useCase';
 import { UpdateUseCase } from '@/application/use-case/product/update.useCase';
 import { DeleteUseCase } from '@/application/use-case/product/delete.useCase';
 
-import { ProductData } from '@/domain/entities/product.entity';
+import { ProductData, Size } from '@/domain/entities/product.entity';
+
+// Number('') é 0: um preço vazio deve ser recusado, e não virar um limite
+const parsePrice = (value: unknown) => {
+  if (value === undefined) return undefined;
+
+  return typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+};
 
 export class ProductController {
   constructor(
@@ -18,7 +25,12 @@ export class ProductController {
   GET = async (req: Request, res: Response) => {
     const skip = Number(req.query.skip);
     const limit = Number(req.query.limit);
-    const filters = { categoryId: req.query.categoryId as string };
+    const filters = {
+      categoryId: req.query.categoryId as string,
+      size: req.query.size as Size | undefined,
+      minPrice: parsePrice(req.query.minPrice),
+      maxPrice: parsePrice(req.query.maxPrice),
+    };
 
     const products = await this.listAllUseCase.execute(skip, limit, filters);
 

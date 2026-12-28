@@ -2,6 +2,9 @@ export const SIZES = ['P', 'M', 'G', 'GG'] as const;
 
 export type Size = (typeof SIZES)[number];
 
+// Maior valor aceito por uma coluna INTEGER do PostgreSQL
+export const MAX_INTEGER = 2147483647;
+
 export interface Stock {
   size: Size;
   quantity: number;
@@ -20,6 +23,10 @@ export interface Product {
 
 export interface ProductFilters {
   categoryId: string;
+  size?: Size | undefined;
+  // Limites inclusivos, em centavos
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
 }
 
 export interface ProductData {

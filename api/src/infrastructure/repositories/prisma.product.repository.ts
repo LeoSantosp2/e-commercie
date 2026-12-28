@@ -17,8 +17,16 @@ const include = {
 
 export class PrismaProductRepository implements ProductRepository {
   async listAll(skip: number, limit: number, filters: ProductFilters) {
-    const where = {
-      ...(filters.categoryId && { categoryId: filters.categoryId }),
+    const { categoryId, size, minPrice, maxPrice } = filters;
+    const price = {
+      ...(minPrice !== undefined && { gte: minPrice }),
+      ...(maxPrice !== undefined && { lte: maxPrice }),
+    };
+
+    const where: Prisma.ProductWhereInput = {
+      ...(categoryId && { categoryId }),
+      ...(size && { stocks: { some: { size, quantity: { gt: 0 } } } }),
+      ...(Object.keys(price).length > 0 && { price }),
     };
 
     return await prisma.$transaction([
