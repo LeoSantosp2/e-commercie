@@ -68,7 +68,8 @@ export function listProductImages(productId: string) {
   );
 }
 
-async function getMainImage(productId: string) {
+/** `undefined` se não houver imagem ou se a busca falhar. */
+export async function getMainImage(productId: string) {
   try {
     const images = await listProductImages(productId);
 

@@ -4,7 +4,7 @@ import type { ProductImage } from '@/types/image';
 
 interface ProductPhotoProps {
   /** Sem imagem, a arara mostra um cabide vazio. */
-  image?: ProductImage;
+  image?: Pick<ProductImage, 'storageKey'>;
   /** Classes com a largura. */
   className: string;
 }
