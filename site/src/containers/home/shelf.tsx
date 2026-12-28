@@ -1,23 +1,15 @@
 import Link from 'next/link';
 
 import { ProductCard } from '@/components/product-card';
+import { getWallColors } from '@/utils/wall-colors';
 
 import type { ShelfData } from './get-shelves';
 
 /** No design, uma prateleira larga é seguida de duas que dividem a linha. */
-const STYLES = [
-  {
-    wall: 'basis-full bg-wall-blue [--rail:var(--color-rail-blue)]',
-    imageWidth: 'max-w-[270px]',
-  },
-  {
-    wall: 'basis-[420px] bg-wall-peach [--rail:var(--color-rail-peach)]',
-    imageWidth: 'max-w-[190px]',
-  },
-  {
-    wall: 'basis-[420px] bg-wall-green [--rail:var(--color-rail-green)]',
-    imageWidth: 'max-w-[190px]',
-  },
+const LAYOUTS = [
+  { basis: 'basis-full', imageWidth: 'max-w-[270px]' },
+  { basis: 'basis-[420px]', imageWidth: 'max-w-[190px]' },
+  { basis: 'basis-[420px]', imageWidth: 'max-w-[190px]' },
 ];
 
 interface ShelfProps {
@@ -28,13 +20,13 @@ interface ShelfProps {
 
 export function Shelf({ shelf, index }: ShelfProps) {
   const { category, items } = shelf;
-  const { wall, imageWidth } = STYLES[index % STYLES.length];
+  const { basis, imageWidth } = LAYOUTS[index % LAYOUTS.length];
   const titleId = `shelf-${category.id}`;
 
   return (
     <section
       aria-labelledby={titleId}
-      className={`min-w-0 grow overflow-hidden rounded-3xl ${wall}`}
+      className={`min-w-0 grow overflow-hidden rounded-3xl ${basis} ${getWallColors(index)}`}
     >
       <h2 id={titleId} className="px-7 pt-3.5 text-2xl font-semibold">
         <Link

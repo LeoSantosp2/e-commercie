@@ -1,39 +1,17 @@
 import Link from 'next/link';
 
+import { Notice } from '@/components/notice';
 import { RetryButton } from '@/components/retry-button';
-import { ApiError } from '@/services/api';
+import { loadOrNull } from '@/utils/load-or-null';
 
 import { getShelves } from './get-shelves';
 import { Shelf } from './shelf';
 
-interface NoticeProps {
-  message: string;
-  children?: React.ReactNode;
-}
-
-function Notice({ message, children }: NoticeProps) {
-  return (
-    <div className="flex flex-1 flex-col items-center gap-4 py-8 text-center">
-      <p className="text-xl">{message}</p>
-      {children}
-    </div>
-  );
-}
-
-async function loadShelves(query: string) {
-  try {
-    return await getShelves(query);
-  } catch (error) {
-    if (!(error instanceof ApiError)) throw error;
-
-    console.error('Falha ao carregar as prateleiras:', error);
-
-    return null;
-  }
-}
-
 export async function Shelves({ query }: { query: string }) {
-  const shelves = await loadShelves(query);
+  const shelves = await loadOrNull(
+    getShelves(query),
+    'Falha ao carregar as prateleiras',
+  );
 
   if (!shelves) {
     return (

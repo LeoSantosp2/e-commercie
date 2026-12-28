@@ -1,0 +1,38 @@
+import Image from 'next/image';
+
+import type { ProductImage } from '@/types/image';
+
+interface ProductPhotoProps {
+  /** Sem imagem, a arara mostra um cabide vazio. */
+  image?: ProductImage;
+  /** Classes com a largura. */
+  className: string;
+}
+
+/** O nome do produto deve aparecer ao lado: a foto é decorativa. */
+export function ProductPhoto({ image, className }: ProductPhotoProps) {
+  return (
+    <div className={`relative mx-auto aspect-[200/180] ${className}`}>
+      {image ? (
+        <Image
+          src={`/uploads/${image.storageKey}`}
+          alt=""
+          fill
+          sizes="290px"
+          className="object-cover"
+        />
+      ) : (
+        <svg
+          viewBox="0 0 200 180"
+          fill="none"
+          strokeWidth="5"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="stroke-hanger size-full"
+        >
+          <path d="M100 0v36M36 84l64-48 64 48z" />
+        </svg>
+      )}
+    </div>
+  );
+}
