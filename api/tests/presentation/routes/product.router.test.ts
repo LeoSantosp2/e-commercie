@@ -79,13 +79,13 @@ describe('product router', () => {
       expect(response.body.message).toBe('skip ou limit inválido');
     });
 
-    it('should combine the category, size and price filters', async () => {
+    it('should combine the category, size, price and name filters', async () => {
       const list = [makeProduct()];
       categories.listOne.mockResolvedValue(makeCategory());
       products.listAll.mockResolvedValue([list, 1]);
 
       const response = await request(app).get(
-        `/api/products?skip=0&limit=10&categoryId=${IDS.category}&size=GG&minPrice=10000&maxPrice=20000`,
+        `/api/products?skip=0&limit=10&categoryId=${IDS.category}&size=GG&minPrice=10000&maxPrice=20000&name=%20Cal%C3%A7a%2050%25%20`,
       );
 
       expect(response.status).toBe(200);
@@ -95,6 +95,7 @@ describe('product router', () => {
         size: 'GG',
         minPrice: 10000,
         maxPrice: 20000,
+        name: 'Calça 50%',
       });
     });
 
@@ -126,6 +127,11 @@ describe('product router', () => {
         'minPrice=20000&maxPrice=10000',
         'minPrice não pode ser maior que maxPrice',
       ],
+      ['name=', 'name inválido'],
+      ['name=%20', 'name inválido'],
+      ['name=a&name=b', 'name inválido'],
+      ['name=%00', 'name inválido'],
+      ['name=a%00b', 'name inválido'],
     ])('should answer 400 for %s', async (query, message) => {
       const response = await request(app).get(
         `/api/products?skip=0&limit=10&categoryId=${IDS.category}&${query}`,

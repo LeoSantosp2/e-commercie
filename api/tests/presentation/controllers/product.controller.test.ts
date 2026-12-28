@@ -64,6 +64,7 @@ describe('ProductController', () => {
           size: undefined,
           minPrice: undefined,
           maxPrice: undefined,
+          name: undefined,
         },
       ],
     ]);
@@ -90,7 +91,13 @@ describe('ProductController', () => {
       [
         0,
         10,
-        { categoryId: IDS.category, size: 'GG', minPrice: 0, maxPrice: 20000 },
+        {
+          categoryId: IDS.category,
+          size: 'GG',
+          minPrice: 0,
+          maxPrice: 20000,
+          name: undefined,
+        },
       ],
     ]);
   });
@@ -137,10 +144,42 @@ describe('ProductController', () => {
             size: undefined,
             [field]: NaN,
             [other]: undefined,
+            name: undefined,
           },
         ],
       ]);
     });
+  });
+
+  it.each([
+    ['camisa', 'camisa'],
+    ['  Camisa Polo  ', 'Camisa Polo'],
+    ['50%_a\\b', '50%_a\\b'],
+    ['', ''],
+    ['   ', ''],
+    [['a', 'b'], ''],
+    [['a'], ''],
+  ])('GET should convert the name %j to %j', async (value, name) => {
+    const { controller, listAll } = setup();
+
+    await controller.GET(
+      makeRequest({ query: { skip: '0', limit: '10', name: value } }),
+      makeResponse(),
+    );
+
+    expect(listAll.execute.mock.calls).toStrictEqual([
+      [
+        0,
+        10,
+        {
+          categoryId: undefined,
+          size: undefined,
+          minPrice: undefined,
+          maxPrice: undefined,
+          name,
+        },
+      ],
+    ]);
   });
 
   it('POST should create the product and answer 201', async () => {

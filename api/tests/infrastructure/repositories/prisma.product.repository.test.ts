@@ -81,6 +81,7 @@ describe('PrismaProductRepository', () => {
           size: undefined,
           minPrice: undefined,
           maxPrice: undefined,
+          name: undefined,
         },
         {},
       ],
@@ -110,17 +111,24 @@ describe('PrismaProductRepository', () => {
         { price: { gte: 0, lte: 0 } },
       ],
       [
+        'part of the name in any case',
+        { categoryId: '', name: 'Camisa' },
+        { name: { contains: 'Camisa', mode: 'insensitive' } },
+      ],
+      [
         'every filter combined',
         {
           categoryId: IDS.category,
           size: 'GG',
           minPrice: 10000,
           maxPrice: 20000,
+          name: 'camisa',
         },
         {
           categoryId: IDS.category,
           stocks: { some: { size: 'GG', quantity: { gt: 0 } } },
           price: { gte: 10000, lte: 20000 },
+          name: { contains: 'camisa', mode: 'insensitive' },
         },
       ],
     ])(
@@ -142,6 +150,23 @@ describe('PrismaProductRepository', () => {
         expect(prisma.product.count.mock.calls).toStrictEqual([[{ where }]]);
       },
     );
+  });
+
+  // String.raw mantém as barras invertidas como estão escritas
+  it.each([
+    ['%', String.raw`\%`],
+    ['_', String.raw`\_`],
+    ['\\', '\\\\'],
+    ['%%', String.raw`\%\%`],
+    [String.raw`50%_a\b`, String.raw`50\%\_a\\b`],
+  ])('listAll should escape the name %s as %s', async (name, contains) => {
+    await repository.listAll(0, 10, { categoryId: '', name });
+
+    const where = { name: { contains, mode: 'insensitive' } };
+    expect(prisma.product.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where }),
+    );
+    expect(prisma.product.count).toHaveBeenCalledWith({ where });
   });
 
   it('listOne should find the product by id', async () => {

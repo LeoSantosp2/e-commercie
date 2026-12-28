@@ -78,6 +78,7 @@ describe('product ListAllUseCase', () => {
     ['a price range', { minPrice: 10000, maxPrice: 20000 }],
     ['equal prices', { minPrice: 10000, maxPrice: 10000 }],
     ['prices equal to 0', { minPrice: 0, maxPrice: 0 }],
+    ['a name', { name: 'Camisa Polo' }],
     ['the highest price', { minPrice: 2147483647, maxPrice: 2147483647 }],
   ])('should forward the filters with %s', async (_, partial) => {
     const { useCase, productRepository, categoryRepository } = setup();
@@ -102,6 +103,7 @@ describe('product ListAllUseCase', () => {
       size: 'GG',
       minPrice: 10000,
       maxPrice: 20000,
+      name: 'camisa',
     };
     categoryRepository.listOne.mockResolvedValue(makeCategory());
     productRepository.listAll.mockResolvedValue([[], 0]);
@@ -118,6 +120,7 @@ describe('product ListAllUseCase', () => {
           size: 'GG',
           minPrice: 10000,
           maxPrice: 20000,
+          name: 'camisa',
         },
       ],
     ]);
@@ -183,9 +186,31 @@ describe('product ListAllUseCase', () => {
       },
     );
 
+    it.each([[''], ['   '], ['\0'], ['cami\0sa']])(
+      'should throw BadRequestError for name=%j',
+      async (name) => {
+        await expectBadRequest({ name }, 'name inválido');
+      },
+    );
+
+    it('should report the size and the prices before the name', async () => {
+      await expectBadRequest(
+        { size: 'XG', name: '' },
+        'O tamanho deve ser P, M, G ou GG',
+      );
+      await expectBadRequest(
+        { minPrice: NaN, name: '' },
+        'minPrice ou maxPrice inválido',
+      );
+      await expectBadRequest(
+        { minPrice: 2, maxPrice: 1, name: '' },
+        'minPrice não pode ser maior que maxPrice',
+      );
+    });
+
     it('should report skip and limit before the filters', async () => {
       await expectBadRequest(
-        { size: 'XG', minPrice: NaN },
+        { size: 'XG', minPrice: NaN, name: '' },
         'skip ou limit inválido',
         NaN,
       );
