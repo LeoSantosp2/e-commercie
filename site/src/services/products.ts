@@ -57,6 +57,10 @@ export async function listAllProducts(
   return [first, ...others].flatMap(({ data }) => data);
 }
 
+export function getProduct(id: string) {
+  return api<Product>(`/products/${encodeURIComponent(id)}`);
+}
+
 /** Ordenadas por posição. */
 export function listProductImages(productId: string) {
   return api<ProductImage[]>(
