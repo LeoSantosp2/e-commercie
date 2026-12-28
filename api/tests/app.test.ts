@@ -1,20 +1,38 @@
 import request from 'supertest';
 
 import app from '@/app';
+import prismaClient from '@/infrastructure/config/prisma';
+
+import { asPrismaMock } from './helpers/prisma.mock';
 
 // O app inteiro é carregado, mas nenhuma query chega ao banco
 jest.mock('@/infrastructure/config/prisma', () =>
   jest.requireActual('./helpers/prisma.mock').prismaMockModule(),
 );
 
+const prisma = asPrismaMock(prismaClient);
+
 const ALLOWED_ORIGIN = process.env.CORS_ORIGIN as string;
 
 describe('app', () => {
-  it('GET /api/health should return status ok', async () => {
+  beforeEach(() => {
+    prisma.$queryRaw.mockResolvedValue([]);
+  });
+
+  it('GET /api/health should report the database as connected', async () => {
     const response = await request(app).get('/api/health');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: 'ok' });
+    expect(response.body).toEqual({ status: 'ok', database: 'connected' });
+  });
+
+  it('GET /api/health should still answer 200 when the database is down', async () => {
+    prisma.$queryRaw.mockRejectedValue(new Error('ECONNREFUSED'));
+
+    const response = await request(app).get('/api/health');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok', database: 'disconnected' });
   });
 
   describe('CORS', () => {
