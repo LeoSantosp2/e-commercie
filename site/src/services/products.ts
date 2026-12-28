@@ -1,23 +1,88 @@
 import 'server-only';
 
 import type { ProductImage } from '@/types/image';
-import type { ProductList } from '@/types/product';
+import type {
+  Product,
+  ProductList,
+  ProductWithImage,
+  Size,
+} from '@/types/product';
 
-import { api } from './api';
+import { api, ApiError } from './api';
 
-interface ListProductsParams {
-  skip: number;
-  limit: number;
+const BATCH_SIZE = 100;
+
+export interface ProductFilters {
   categoryId?: string;
+  /** Só produtos com estoque disponível no tamanho. */
+  size?: Size;
+  /** Em centavos, inclusivo. */
+  minPrice?: number;
+  /** Em centavos, inclusivo. */
+  maxPrice?: number;
 }
 
-export function listProducts({ skip, limit, categoryId }: ListProductsParams) {
-  return api<ProductList>('/products', { query: { skip, limit, categoryId } });
+interface ListProductsParams extends ProductFilters {
+  skip: number;
+  limit: number;
+}
+
+/** Do mais recente para o mais antigo. */
+export function listProducts(params: ListProductsParams) {
+  return api<ProductList>('/products', { query: { ...params } });
+}
+
+/**
+ * Busca todos os produtos que atendem aos filtros, em lotes. Serve para o que a
+ * API não faz, como ordenar: o custo cresce com a quantidade de produtos.
+ */
+export async function listAllProducts(
+  filters: ProductFilters,
+): Promise<Product[]> {
+  const first = await listProducts({ ...filters, skip: 0, limit: BATCH_SIZE });
+  const batchCount = Math.ceil(first.total / BATCH_SIZE);
+
+  const others = await Promise.all(
+    Array.from({ length: Math.max(batchCount - 1, 0) }, (_, index) =>
+      listProducts({
+        ...filters,
+        skip: (index + 1) * BATCH_SIZE,
+        limit: BATCH_SIZE,
+      }),
+    ),
+  );
+
+  return [first, ...others].flatMap(({ data }) => data);
 }
 
 /** Ordenadas por posição. */
 export function listProductImages(productId: string) {
   return api<ProductImage[]>(
     `/products/${encodeURIComponent(productId)}/images`,
+  );
+}
+
+async function getMainImage(productId: string) {
+  try {
+    const images = await listProductImages(productId);
+
+    return images.find((image) => image.isPrimary) ?? images[0];
+  } catch (error) {
+    // Uma imagem indisponível não deve derrubar a lista de produtos
+    if (error instanceof ApiError) return undefined;
+
+    throw error;
+  }
+}
+
+/** Busca a imagem principal de cada produto, com uma chamada por produto. */
+export function addMainImages(
+  products: Product[],
+): Promise<ProductWithImage[]> {
+  return Promise.all(
+    products.map(async (product) => ({
+      product,
+      image: await getMainImage(product.id),
+    })),
   );
 }

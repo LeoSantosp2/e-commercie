@@ -1,3 +1,5 @@
+import type { ProductImage } from './image';
+
 export type Size = 'P' | 'M' | 'G' | 'GG';
 
 export interface Stock {
@@ -15,6 +17,12 @@ export interface Product {
   stocks: Stock[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ProductWithImage {
+  product: Product;
+  /** Imagem principal, se houver. */
+  image?: ProductImage;
 }
 
 export interface ProductList {
