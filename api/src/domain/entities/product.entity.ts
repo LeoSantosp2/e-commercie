@@ -27,6 +27,8 @@ export interface ProductFilters {
   // Limites inclusivos, em centavos
   minPrice?: number | undefined;
   maxPrice?: number | undefined;
+  // Parte do nome, sem diferenciar maiúsculas de minúsculas
+  name?: string | undefined;
 }
 
 export interface ProductData {

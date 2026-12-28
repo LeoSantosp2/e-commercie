@@ -22,7 +22,7 @@ export class ListAllUseCase {
       throw new BadRequestError('skip ou limit inválido');
     }
 
-    const { size, minPrice, maxPrice } = filters;
+    const { size, minPrice, maxPrice, name } = filters;
 
     if (size !== undefined && !SIZES.includes(size)) {
       throw new BadRequestError('O tamanho deve ser P, M, G ou GG');
@@ -41,6 +41,11 @@ export class ListAllUseCase {
       minPrice > maxPrice
     ) {
       throw new BadRequestError('minPrice não pode ser maior que maxPrice');
+    }
+
+    // O PostgreSQL não aceita o caractere nulo em textos
+    if (name !== undefined && (!name.trim() || name.includes('\0'))) {
+      throw new BadRequestError('name inválido');
     }
 
     if (filters.categoryId) {

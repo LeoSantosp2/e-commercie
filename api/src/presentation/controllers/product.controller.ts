@@ -14,6 +14,13 @@ const parsePrice = (value: unknown) => {
   return typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
 };
 
+// Um parâmetro repetido chega como lista e vira um nome vazio, que é recusado
+const parseName = (value: unknown) => {
+  if (value === undefined) return undefined;
+
+  return typeof value === 'string' ? value.trim() : '';
+};
+
 export class ProductController {
   constructor(
     protected readonly listAllUseCase: ListAllUseCase,
@@ -30,6 +37,7 @@ export class ProductController {
       size: req.query.size as Size | undefined,
       minPrice: parsePrice(req.query.minPrice),
       maxPrice: parsePrice(req.query.maxPrice),
+      name: parseName(req.query.name),
     };
 
     const products = await this.listAllUseCase.execute(skip, limit, filters);

@@ -15,9 +15,12 @@ const include = {
   },
 } satisfies Prisma.ProductInclude;
 
+// O Prisma não escapa os curingas do LIKE (%, _ e \) no contains
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
 export class PrismaProductRepository implements ProductRepository {
   async listAll(skip: number, limit: number, filters: ProductFilters) {
-    const { categoryId, size, minPrice, maxPrice } = filters;
+    const { categoryId, size, minPrice, maxPrice, name } = filters;
     const price = {
       ...(minPrice !== undefined && { gte: minPrice }),
       ...(maxPrice !== undefined && { lte: maxPrice }),
@@ -27,6 +30,9 @@ export class PrismaProductRepository implements ProductRepository {
       ...(categoryId && { categoryId }),
       ...(size && { stocks: { some: { size, quantity: { gt: 0 } } } }),
       ...(Object.keys(price).length > 0 && { price }),
+      ...(name && {
+        name: { contains: escapeLike(name), mode: 'insensitive' },
+      }),
     };
 
     return await prisma.$transaction([
