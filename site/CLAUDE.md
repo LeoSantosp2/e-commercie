@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home page. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home and category pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -47,7 +47,7 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - Routes are under `/api`; the default port is 3333. In development, Swagger UI is at `/api/docs` and the OpenAPI document at `/api/docs.json`.
 - Errors have the shape `{ status: 'error', message, details? }`, with `message` in Portuguese.
 - Creation returns a success message, not the created entity. `PUT` and `DELETE` return 204 with no body.
-- `GET /products` requires `skip` and `limit`, accepts `categoryId`, and returns `{ data, total }`. Other lists return plain arrays.
+- `GET /products` requires `skip` and `limit` and returns `{ data, total }`, newest first; there is no sorting parameter. Optional filters, combinable: `categoryId`, `size` (only with stock available), `minPrice` and `maxPrice` (cents, both inclusive) and `name` (part of the name, case-insensitive but accent-sensitive). Other lists return plain arrays.
 - `price` is an integer in cents. Stock is per size: `P`, `M`, `G`, `GG`.
 - Products do not include images: fetch `/products/:productId/images`. Files are served at `/uploads/{storageKey}`, outside `/api`.
 
@@ -59,5 +59,5 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - The API enforces permissions. Hiding admin UI is not access control, and Server Actions must handle 401 and 403.
 
 **Known gaps in the API.** Do not invent endpoints; ask before working around these:
-- There is no `GET /products/:id`, and no cart, order, wishlist, coupon or review endpoints.
+- There are no cart, order, wishlist, coupon or review endpoints.
 - Login and sign-up are limited to 5 requests per 20 minutes per IP. Since requests come from the Next.js server, all users would share that limit.
