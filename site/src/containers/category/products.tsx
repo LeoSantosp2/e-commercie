@@ -1,9 +1,9 @@
+import { HangingProduct } from '@/components/hanging-product';
 import { Notice } from '@/components/notice';
 import { RetryButton } from '@/components/retry-button';
 
 import { hasFilters, type Filters } from './filters';
 import type { ProductsPage } from './get-products';
-import { HangingProduct } from './hanging-product';
 import { Pagination } from './pagination';
 
 /** `null` indica falha na API. */

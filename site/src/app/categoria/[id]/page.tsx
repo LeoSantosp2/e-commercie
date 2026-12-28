@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { CategoryContainer } from '@/containers/category';
-import { loadCategories } from '@/containers/category/load-categories';
+import { loadCategories } from '@/utils/load-categories';
 
 type Props = PageProps<'/categoria/[id]'>;
 

@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Header } from '@/components/header';
-import { Notice } from '@/components/notice';
-import { RetryButton } from '@/components/retry-button';
+import { LoadError } from '@/components/load-error';
+import { loadCategories } from '@/utils/load-categories';
 import { loadOrNull } from '@/utils/load-or-null';
 import { getWallColors } from '@/utils/wall-colors';
 
@@ -17,7 +17,6 @@ import {
   type SearchParams,
 } from './filters';
 import { getProducts } from './get-products';
-import { loadCategories } from './load-categories';
 import { ProductCount, Products } from './products';
 import { SearchForm } from './search-form';
 import { SortSelect } from './sort-select';
@@ -36,14 +35,7 @@ export async function CategoryContainer({
 
   if (!categories) {
     return (
-      <div className="flex min-h-dvh flex-col">
-        <Header />
-        <main className="px-gutter">
-          <Notice message="Não foi possível carregar a categoria agora. Tente novamente em instantes.">
-            <RetryButton />
-          </Notice>
-        </main>
-      </div>
+      <LoadError message="Não foi possível carregar a categoria agora. Tente novamente em instantes." />
     );
   }
 

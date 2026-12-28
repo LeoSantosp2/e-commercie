@@ -1,0 +1,36 @@
+const SIZES = {
+  sm: { tag: '[--cut:48px] px-7 pb-8', hole: 'size-7' },
+  lg: { tag: '[--cut:64px] px-[clamp(24px,3vw,44px)] pb-9', hole: 'size-8' },
+};
+
+interface HangingTagProps {
+  size: keyof typeof SIZES;
+  children: React.ReactNode;
+}
+
+/** Etiqueta de papel pendurada na arara por um barbante. */
+export function HangingTag({ size, children }: HangingTagProps) {
+  const { tag, hole } = SIZES[size];
+
+  return (
+    <>
+      <svg
+        viewBox="0 0 200 96"
+        fill="none"
+        strokeWidth="2.5"
+        aria-hidden="true"
+        className="stroke-foreground relative z-1 -mb-[34px] h-24 w-full"
+      >
+        <path d="M100 80C78 50 84 10 100 0c16 10 22 50 0 80z" />
+      </svg>
+      <div
+        className={`bg-field flex flex-col gap-6 pt-7 [clip-path:polygon(var(--cut)_0,calc(100%-var(--cut))_0,100%_var(--cut),100%_100%,0_100%,0_var(--cut))] ${tag}`}
+      >
+        <div
+          className={`mx-auto rounded-full bg-(--wall) shadow-[0_0_0_6px_var(--rail)] ${hole}`}
+        />
+        {children}
+      </div>
+    </>
+  );
+}

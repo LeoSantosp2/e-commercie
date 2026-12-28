@@ -1,6 +1,5 @@
 import type { Size } from '@/types/product';
-
-export const SIZES: Size[] = ['P', 'M', 'G', 'GG'];
+import { SIZES } from '@/utils/sizes';
 
 interface PriceRange {
   value: string;
