@@ -54,8 +54,92 @@ describe('ProductController', () => {
 
     await controller.GET(makeRequest(), makeResponse());
 
-    expect(listAll.execute).toHaveBeenCalledWith(NaN, NaN, {
-      categoryId: undefined,
+    // toHaveBeenCalledWith ignora chaves undefined; toStrictEqual não
+    expect(listAll.execute.mock.calls).toStrictEqual([
+      [
+        NaN,
+        NaN,
+        {
+          categoryId: undefined,
+          size: undefined,
+          minPrice: undefined,
+          maxPrice: undefined,
+        },
+      ],
+    ]);
+  });
+
+  it('GET should forward the size and convert the prices to numbers', async () => {
+    const { controller, listAll } = setup();
+
+    await controller.GET(
+      makeRequest({
+        query: {
+          skip: '0',
+          limit: '10',
+          categoryId: IDS.category,
+          size: 'GG',
+          minPrice: '0',
+          maxPrice: '20000',
+        },
+      }),
+      makeResponse(),
+    );
+
+    expect(listAll.execute.mock.calls).toStrictEqual([
+      [
+        0,
+        10,
+        { categoryId: IDS.category, size: 'GG', minPrice: 0, maxPrice: 20000 },
+      ],
+    ]);
+  });
+
+  it('GET should forward an empty size instead of ignoring it', async () => {
+    const { controller, listAll } = setup();
+
+    await controller.GET(
+      makeRequest({ query: { skip: '0', limit: '10', size: '' } }),
+      makeResponse(),
+    );
+
+    expect(listAll.execute.mock.calls[0]?.[2]).toHaveProperty('size', '');
+  });
+
+  describe.each([
+    ['minPrice', 'maxPrice'],
+    ['maxPrice', 'minPrice'],
+  ])('GET with an invalid %s', (field, other) => {
+    it.each([
+      [''],
+      [' '],
+      ['abc'],
+      ['-1'],
+      ['1.5'],
+      ['1e3'],
+      ['0x10'],
+      [['100', '200']],
+      [['100']],
+    ])('should forward NaN for %j', async (value) => {
+      const { controller, listAll } = setup();
+
+      await controller.GET(
+        makeRequest({ query: { skip: '0', limit: '10', [field]: value } }),
+        makeResponse(),
+      );
+
+      expect(listAll.execute.mock.calls).toStrictEqual([
+        [
+          0,
+          10,
+          {
+            categoryId: undefined,
+            size: undefined,
+            [field]: NaN,
+            [other]: undefined,
+          },
+        ],
+      ]);
     });
   });
 

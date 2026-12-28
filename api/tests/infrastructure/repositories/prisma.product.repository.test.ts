@@ -1,3 +1,4 @@
+import { ProductFilters } from '@/domain/entities/product.entity';
 import prismaClient from '@/infrastructure/config/prisma';
 import { PrismaProductRepository } from '@/infrastructure/repositories/prisma.product.repository';
 
@@ -70,6 +71,77 @@ describe('PrismaProductRepository', () => {
       );
       expect(prisma.product.count).toHaveBeenCalledWith({ where: {} });
     });
+
+    it.each<[string, ProductFilters, object]>([
+      ['nothing when there are no filters', { categoryId: '' }, {}],
+      [
+        'nothing when the filters are undefined',
+        {
+          categoryId: '',
+          size: undefined,
+          minPrice: undefined,
+          maxPrice: undefined,
+        },
+        {},
+      ],
+      [
+        'size only with available stock',
+        { categoryId: '', size: 'M' },
+        { stocks: { some: { size: 'M', quantity: { gt: 0 } } } },
+      ],
+      [
+        'minPrice as an inclusive lower limit',
+        { categoryId: '', minPrice: 20000 },
+        { price: { gte: 20000 } },
+      ],
+      [
+        'maxPrice as an inclusive upper limit',
+        { categoryId: '', maxPrice: 10000 },
+        { price: { lte: 10000 } },
+      ],
+      [
+        'both prices',
+        { categoryId: '', minPrice: 10000, maxPrice: 20000 },
+        { price: { gte: 10000, lte: 20000 } },
+      ],
+      [
+        'prices equal to 0',
+        { categoryId: '', minPrice: 0, maxPrice: 0 },
+        { price: { gte: 0, lte: 0 } },
+      ],
+      [
+        'every filter combined',
+        {
+          categoryId: IDS.category,
+          size: 'GG',
+          minPrice: 10000,
+          maxPrice: 20000,
+        },
+        {
+          categoryId: IDS.category,
+          stocks: { some: { size: 'GG', quantity: { gt: 0 } } },
+          price: { gte: 10000, lte: 20000 },
+        },
+      ],
+    ])(
+      'should filter the page and the total by %s',
+      async (_, filters, where) => {
+        await repository.listAll(0, 10, filters);
+
+        expect(prisma.product.findMany.mock.calls).toStrictEqual([
+          [
+            {
+              skip: 0,
+              take: 10,
+              where,
+              include,
+              orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+            },
+          ],
+        ]);
+        expect(prisma.product.count.mock.calls).toStrictEqual([[{ where }]]);
+      },
+    );
   });
 
   it('listOne should find the product by id', async () => {

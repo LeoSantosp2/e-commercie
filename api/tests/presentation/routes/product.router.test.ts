@@ -78,6 +78,64 @@ describe('product router', () => {
       expect(response.status).toBe(400);
       expect(response.body.message).toBe('skip ou limit inválido');
     });
+
+    it('should combine the category, size and price filters', async () => {
+      const list = [makeProduct()];
+      categories.listOne.mockResolvedValue(makeCategory());
+      products.listAll.mockResolvedValue([list, 1]);
+
+      const response = await request(app).get(
+        `/api/products?skip=0&limit=10&categoryId=${IDS.category}&size=GG&minPrice=10000&maxPrice=20000`,
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ data: asJson(list), total: 1 });
+      expect(products.listAll).toHaveBeenCalledWith(0, 10, {
+        categoryId: IDS.category,
+        size: 'GG',
+        minPrice: 10000,
+        maxPrice: 20000,
+      });
+    });
+
+    it('should ignore an empty category', async () => {
+      products.listAll.mockResolvedValue([[], 0]);
+
+      const response = await request(app).get(
+        '/api/products?skip=0&limit=10&categoryId=&size=P',
+      );
+
+      expect(response.status).toBe(200);
+      expect(categories.listOne).not.toHaveBeenCalled();
+      expect(products.listAll).toHaveBeenCalledWith(0, 10, {
+        categoryId: '',
+        size: 'P',
+      });
+    });
+
+    it.each([
+      ['size=XG', 'O tamanho deve ser P, M, G ou GG'],
+      ['size=', 'O tamanho deve ser P, M, G ou GG'],
+      ['size=P&size=M', 'O tamanho deve ser P, M, G ou GG'],
+      ['minPrice=', 'minPrice ou maxPrice inválido'],
+      ['maxPrice=abc', 'minPrice ou maxPrice inválido'],
+      ['minPrice=-1', 'minPrice ou maxPrice inválido'],
+      ['maxPrice=2147483648', 'minPrice ou maxPrice inválido'],
+      ['minPrice=100&minPrice=200', 'minPrice ou maxPrice inválido'],
+      [
+        'minPrice=20000&maxPrice=10000',
+        'minPrice não pode ser maior que maxPrice',
+      ],
+    ])('should answer 400 for %s', async (query, message) => {
+      const response = await request(app).get(
+        `/api/products?skip=0&limit=10&categoryId=${IDS.category}&${query}`,
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ status: 'error', message });
+      expect(categories.listOne).not.toHaveBeenCalled();
+      expect(products.listAll).not.toHaveBeenCalled();
+    });
   });
 
   describe('POST /api/products', () => {
