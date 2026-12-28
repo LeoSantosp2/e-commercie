@@ -11,6 +11,7 @@ import authRouter from '@/presentation/routes/auth.router';
 import docsRouter from '@/presentation/routes/docs.router';
 
 import env from '@/infrastructure/config/env';
+import { isDatabaseConnected } from '@/infrastructure/config/database.health';
 import { UPLOADS_DIR } from '@/infrastructure/config/multer';
 
 import { errorHandler } from '@/presentation/middlewares/error.handler';
@@ -35,7 +36,15 @@ class App {
   }
 
   routes() {
-    this.app.use('/api/health', (req, res) => res.send({ status: 'ok' }));
+    // O banco é apenas informativo: a rota responde 200 mesmo sem conexão
+    this.app.use('/api/health', async (req, res) => {
+      const connected = await isDatabaseConnected();
+
+      res.send({
+        status: 'ok',
+        database: connected ? 'connected' : 'disconnected',
+      });
+    });
 
     // Documentação disponível somente em ambiente de desenvolvimento
     if (env.NODE_ENV === 'development') {
