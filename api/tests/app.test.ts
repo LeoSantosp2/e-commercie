@@ -3,6 +3,8 @@ import request from 'supertest';
 import app from '@/app';
 import prismaClient from '@/infrastructure/config/prisma';
 
+import { asJson } from './helpers/app';
+import { IDS, makeImage, makeProduct } from './helpers/fixtures';
 import { asPrismaMock } from './helpers/prisma.mock';
 
 // O app inteiro é carregado, mas nenhuma query chega ao banco
@@ -88,6 +90,20 @@ describe('app', () => {
 
       expect(response.status).toBe(413);
     });
+  });
+
+  // O router de produtos é registrado antes do router de imagens
+  it('should not let GET /products/:id capture the product images route', async () => {
+    const images = [makeImage()];
+    prisma.product.findUnique.mockResolvedValue(makeProduct());
+    prisma.image.findMany.mockResolvedValue(images);
+
+    const response = await request(app).get(
+      `/api/products/${IDS.product}/images`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(asJson(images));
   });
 
   it('should not expose the docs outside development', async () => {

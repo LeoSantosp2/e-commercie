@@ -180,6 +180,12 @@ describe('PrismaProductRepository', () => {
     });
   });
 
+  it('listOne should return null when the product does not exist', async () => {
+    prisma.product.findUnique.mockResolvedValue(null);
+
+    await expect(repository.listOne(IDS.product)).resolves.toBeNull();
+  });
+
   it('create should insert the product with its stocks', async () => {
     await repository.create(body);
 

@@ -1,6 +1,7 @@
 import { CreateUseCase } from '@/application/use-case/product/create.useCase';
 import { DeleteUseCase } from '@/application/use-case/product/delete.useCase';
 import { ListAllUseCase } from '@/application/use-case/product/listAll.useCase';
+import { ListOneUseCase } from '@/application/use-case/product/listOne.useCase';
 import { UpdateUseCase } from '@/application/use-case/product/update.useCase';
 import { ProductController } from '@/presentation/controllers/product.controller';
 
@@ -22,12 +23,19 @@ const body = {
 describe('ProductController', () => {
   const setup = () => {
     const listAll = makeUseCase<ListAllUseCase>();
+    const listOne = makeUseCase<ListOneUseCase>();
     const create = makeUseCase<CreateUseCase>();
     const update = makeUseCase<UpdateUseCase>();
     const remove = makeUseCase<DeleteUseCase>();
-    const controller = new ProductController(listAll, create, update, remove);
+    const controller = new ProductController(
+      listAll,
+      listOne,
+      create,
+      update,
+      remove,
+    );
 
-    return { controller, listAll, create, update, remove };
+    return { controller, listAll, listOne, create, update, remove };
   };
 
   it('GET should convert the query and answer with the page', async () => {
@@ -180,6 +188,18 @@ describe('ProductController', () => {
         },
       ],
     ]);
+  });
+
+  it('SHOW should answer with the product', async () => {
+    const { controller, listOne } = setup();
+    const product = makeProduct();
+    listOne.execute.mockResolvedValue(product);
+    const res = makeResponse();
+
+    await controller.SHOW(makeRequest({ params: { id: IDS.product } }), res);
+
+    expect(listOne.execute).toHaveBeenCalledWith(IDS.product);
+    expect(res.json).toHaveBeenCalledWith(product);
   });
 
   it('POST should create the product and answer 201', async () => {

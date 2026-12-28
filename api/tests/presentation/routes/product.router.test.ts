@@ -144,6 +144,41 @@ describe('product router', () => {
     });
   });
 
+  describe('GET /api/products/:id', () => {
+    it('should return the product with its stocks without authentication', async () => {
+      const product = makeProduct({
+        stocks: [
+          { size: 'P', quantity: 3 },
+          { size: 'GG', quantity: 0 },
+        ],
+      });
+      products.listOne.mockResolvedValue(product);
+
+      const response = await request(app).get(`/api/products/${IDS.product}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(asJson(product));
+      expect(products.listOne).toHaveBeenCalledWith(IDS.product);
+      expect(products.listAll).not.toHaveBeenCalled();
+    });
+
+    it.each([[IDS.product], ['not-a-uuid']])(
+      'should answer 404 when the product %s does not exist',
+      async (id) => {
+        products.listOne.mockResolvedValue(null);
+
+        const response = await request(app).get(`/api/products/${id}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body).toEqual({
+          status: 'error',
+          message: 'Produto não encontrado',
+        });
+        expect(products.listOne).toHaveBeenCalledWith(id);
+      },
+    );
+  });
+
   describe('POST /api/products', () => {
     it('should create the product', async () => {
       categories.listOne.mockResolvedValue(makeCategory());
