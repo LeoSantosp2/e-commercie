@@ -100,6 +100,10 @@ const productListQuerySchema = z.object({
   maxPrice: z.number().int().min(0).max(MAX_INTEGER).optional().openapi({
     description: 'Preço máximo em centavos, inclusivo',
   }),
+  name: z.string().min(1).optional().openapi({
+    description:
+      'Busca por parte do nome, sem diferenciar maiúsculas de minúsculas. Os acentos são considerados',
+  }),
 });
 
 const tags = ['Produtos'];
@@ -154,6 +158,9 @@ registry.registerPath({
                 status: 'error',
                 message: 'minPrice não pode ser maior que maxPrice',
               },
+            },
+            nome: {
+              value: { status: 'error', message: 'name inválido' },
             },
           },
         },
