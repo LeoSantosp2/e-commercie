@@ -8,7 +8,7 @@ import {
   successMessageSchema,
 } from '@/infrastructure/docs/openapi.components';
 
-import { SIZES } from '@/domain/entities/product.entity';
+import { MAX_INTEGER, SIZES } from '@/domain/entities/product.entity';
 
 import { productSchema } from '@/presentation/validations/product.validation';
 
@@ -90,6 +90,16 @@ const productListQuerySchema = z.object({
   categoryId: z.uuid().optional().openapi({
     description: 'Filtra os produtos pela categoria',
   }),
+  size: z.enum(SIZES).optional().openapi({
+    description: 'Filtra os produtos com estoque disponível no tamanho',
+  }),
+  minPrice: z.number().int().min(0).max(MAX_INTEGER).optional().openapi({
+    description:
+      'Preço mínimo em centavos, inclusivo. Não pode ser maior que maxPrice',
+  }),
+  maxPrice: z.number().int().min(0).max(MAX_INTEGER).optional().openapi({
+    description: 'Preço máximo em centavos, inclusivo',
+  }),
 });
 
 const tags = ['Produtos'];
@@ -110,14 +120,45 @@ registry.registerPath({
   path: '/products',
   tags,
   summary: 'Lista os produtos com paginação',
-  description: 'Os produtos são ordenados do mais recente para o mais antigo.',
+  description:
+    'Os produtos são ordenados do mais recente para o mais antigo. Os filtros são opcionais e combinados entre si.',
   request: { query: productListQuerySchema },
   responses: {
     200: {
       description: 'Página de produtos',
       content: { 'application/json': { schema: productListResponseSchema } },
     },
-    400: responses.badRequest('skip ou limit inválido'),
+    400: {
+      description: 'Requisição inválida',
+      content: {
+        'application/json': {
+          schema: errorResponseSchema,
+          examples: {
+            paginacao: {
+              value: { status: 'error', message: 'skip ou limit inválido' },
+            },
+            tamanho: {
+              value: {
+                status: 'error',
+                message: 'O tamanho deve ser P, M, G ou GG',
+              },
+            },
+            preco: {
+              value: {
+                status: 'error',
+                message: 'minPrice ou maxPrice inválido',
+              },
+            },
+            faixaDePreco: {
+              value: {
+                status: 'error',
+                message: 'minPrice não pode ser maior que maxPrice',
+              },
+            },
+          },
+        },
+      },
+    },
     404: categoryNotFound,
   },
 });
