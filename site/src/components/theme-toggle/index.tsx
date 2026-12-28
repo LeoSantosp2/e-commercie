@@ -1,5 +1,7 @@
 'use client';
 
+import { useLayoutEffect } from 'react';
+
 import { THEME_STORAGE_KEY } from './storage-key';
 
 function toggleTheme() {
@@ -20,6 +22,18 @@ function toggleTheme() {
  * são renderizados, e o CSS mostra só o que se aplica.
  */
 export function ThemeToggle() {
+  // Em um 404 dinâmico, o Next.js recria o <html> no navegador e não executa o
+  // ThemeScript. Nos outros casos, o tema já está aplicado
+  useLayoutEffect(() => {
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {
+      // Armazenamento bloqueado: segue o tema padrão
+    }
+  }, []);
+
   return (
     <button
       type="button"
