@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category and product pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product and cart pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -41,7 +41,7 @@ The previous front-end was removed in commit `0267570`. It can be consulted with
 
 ## API integration
 
-Data is fetched on the server: reads in Server Components, mutations in Server Actions. The browser does not call the API directly.
+Data is fetched on the server: reads in Server Components, mutations in Server Actions. The browser does not call the API directly. The cart page reads through a Server Action, since only the browser knows the cart.
 
 **Contract**
 - Routes are under `/api`; the default port is 3333. In development, Swagger UI is at `/api/docs` and the OpenAPI document at `/api/docs.json`.
