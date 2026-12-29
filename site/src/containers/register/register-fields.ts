@@ -1,25 +1,9 @@
-export type RegisterFieldName =
-  | 'name'
-  | 'email'
-  | 'password'
-  | 'confirmPassword';
+import { EMAIL_FIELD, type FormField } from '@/utils/form-fields';
 
-export type RegisterValues = Record<RegisterFieldName, string>;
-
-/** Mensagem de cada campo inválido. */
-export type RegisterErrors = Partial<Record<RegisterFieldName, string>>;
-
-interface RegisterField {
-  name: RegisterFieldName;
-  label: string;
-  type: 'text' | 'email' | 'password';
-  autoComplete: string;
-  error: string;
-  isValid: (values: RegisterValues) => boolean;
-}
+type RegisterFieldName = 'name' | 'email' | 'password' | 'confirmPassword';
 
 /** Na ordem da tela. */
-export const REGISTER_FIELDS: RegisterField[] = [
+export const REGISTER_FIELDS: FormField<RegisterFieldName>[] = [
   {
     name: 'name',
     label: 'Nome',
@@ -28,14 +12,7 @@ export const REGISTER_FIELDS: RegisterField[] = [
     error: 'Digite seu nome.',
     isValid: ({ name }) => name.length > 1,
   },
-  {
-    name: 'email',
-    label: 'Email',
-    type: 'email',
-    autoComplete: 'email',
-    error: 'Digite um email completo, como nome@exemplo.com.',
-    isValid: ({ email }) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
-  },
+  EMAIL_FIELD,
   {
     name: 'password',
     label: 'Senha',
@@ -54,27 +31,3 @@ export const REGISTER_FIELDS: RegisterField[] = [
       confirmPassword.length > 0 && confirmPassword === password,
   },
 ];
-
-export function readRegisterValues(data: FormData): RegisterValues {
-  const read = (name: RegisterFieldName) => String(data.get(name) ?? '');
-
-  return {
-    name: read('name').trim(),
-    email: read('email').trim(),
-    // Espaços fazem parte da senha
-    password: read('password'),
-    confirmPassword: read('confirmPassword'),
-  };
-}
-
-export function getRegisterErrors(values: RegisterValues): RegisterErrors {
-  return Object.fromEntries(
-    REGISTER_FIELDS.filter(({ isValid }) => !isValid(values)).map(
-      ({ name, error }) => [name, error],
-    ),
-  );
-}
-
-export function hasErrors(errors: RegisterErrors) {
-  return Object.keys(errors).length > 0;
-}

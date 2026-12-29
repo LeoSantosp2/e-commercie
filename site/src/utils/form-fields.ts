@@ -1,0 +1,60 @@
+export interface FormField<Name extends string> {
+  name: Name;
+  label: string;
+  type: 'text' | 'email' | 'password';
+  autoComplete: string;
+  /** Exibida quando o valor é inválido. */
+  error: string;
+  isValid: (values: Record<Name, string>) => boolean;
+}
+
+/** Mensagem de cada campo inválido. */
+export type FormErrors = Partial<Record<string, string>>;
+
+export type FormResult =
+  | { status: 'success' }
+  | { status: 'invalid'; errors: FormErrors }
+  | { status: 'failed'; message: string };
+
+export const EMAIL_FIELD: FormField<'email'> = {
+  name: 'email',
+  label: 'Email',
+  type: 'email',
+  autoComplete: 'email',
+  error: 'Digite um email completo, como nome@exemplo.com.',
+  isValid: ({ email }) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+};
+
+/**
+ * Lê os campos como texto. Aceita qualquer valor porque também recebe a entrada
+ * das Server Actions, que qualquer pessoa pode chamar.
+ */
+export function readFormValues<Name extends string>(
+  fields: FormField<Name>[],
+  data: unknown,
+) {
+  const form = data instanceof FormData ? data : new FormData();
+
+  return Object.fromEntries(
+    fields.map(({ name, type }) => {
+      const value = String(form.get(name) ?? '');
+      // Espaços fazem parte da senha
+      return [name, type === 'password' ? value : value.trim()];
+    }),
+  ) as Record<Name, string>;
+}
+
+export function getFormErrors<Name extends string>(
+  fields: FormField<Name>[],
+  values: Record<Name, string>,
+): FormErrors {
+  return Object.fromEntries(
+    fields
+      .filter(({ isValid }) => !isValid(values))
+      .map(({ name, error }) => [name, error]),
+  );
+}
+
+export function hasErrors(errors: FormErrors) {
+  return Object.keys(errors).length > 0;
+}
