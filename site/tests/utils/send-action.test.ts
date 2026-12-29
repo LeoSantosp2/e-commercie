@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
 import { describe, expect, it } from 'vitest';
 
-import { sendAction } from '@/containers/admin-categories/send-action';
+import { sendAction } from '@/utils/send-action';
 
-import { catchRedirect } from '../../helpers/redirect';
+import { catchRedirect } from '../helpers/redirect';
 
 describe('sendAction', () => {
   it('should resolve to the result of the action', async () => {

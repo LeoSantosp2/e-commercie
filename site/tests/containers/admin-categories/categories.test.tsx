@@ -8,10 +8,10 @@ import {
   removeCategory,
   renameCategory,
   type DeleteResult,
-  type SaveResult,
 } from '@/containers/admin-categories/actions';
 import { Categories } from '@/containers/admin-categories/categories';
 import type { CategoryWithCount } from '@/containers/admin-categories/get-categories';
+import type { SaveResult } from '@/utils/run-as-employee';
 
 import { createDeferred } from '../../helpers/deferred';
 import { buildCategory, uuid } from '../../helpers/factories';
@@ -68,6 +68,15 @@ const getNames = () =>
     .map(({ textContent }) => textContent);
 /** A mensagem da página. As dos formulários vêm depois dela. */
 const getMessage = () => screen.getAllByRole('status')[0];
+
+/**
+ * O resultado de uma action chega à tela em uma transição, depois que o clique
+ * terminou. Verificar logo em seguida falharia em uma máquina ocupada.
+ */
+const waitForMessage = (text: string) =>
+  waitFor(() => expect(getMessage()).toHaveTextContent(text));
+const waitForToast = (text: string) =>
+  waitFor(() => expect(getToastTexts()).toEqual([text]));
 
 const getNewForm = () => screen.getByRole('form', { name: 'Nova categoria' });
 const getNewName = () => within(getNewForm()).getByLabelText('Nome');
@@ -153,7 +162,7 @@ describe('list', () => {
 
     await userEvent.type(getNewName(), 'Calças{Enter}');
 
-    expect(screen.getByText('1 categoria')).toBeInTheDocument();
+    expect(await screen.findByText('1 categoria')).toBeInTheDocument();
     expect(getNames()).toEqual(['Nova categoria', 'Calças']);
   });
 });
@@ -168,8 +177,8 @@ describe('new category', () => {
     await userEvent.click(getButton('Cadastrar'));
 
     expect(addCategory).toHaveBeenCalledTimes(1);
-    expect(getNames()).toContain('Vestidos');
-    expect(getToastTexts()).toEqual(['Vestidos foi cadastrada.']);
+    await waitFor(() => expect(getNames()).toContain('Vestidos'));
+    await waitForToast('Vestidos foi cadastrada.');
     expect(getMessage()).toBeEmptyDOMElement();
     expect(getNewName()).toHaveValue('');
     expect(getNewName()).toHaveFocus();
@@ -205,7 +214,9 @@ describe('new category', () => {
     await userEvent.type(getNewName(), 'Vestidos');
     await userEvent.click(getButton('Cadastrar'));
 
-    expect(getNewName()).toHaveAccessibleDescription(TAKEN);
+    await waitFor(() =>
+      expect(getNewName()).toHaveAccessibleDescription(TAKEN),
+    );
     expect(getNewName()).toHaveValue('Vestidos');
     expect(getNewName()).toHaveFocus();
     expect(getToasts()).toEqual([]);
@@ -229,13 +240,17 @@ describe('new category', () => {
 
     await userEvent.type(getNewName(), 'Vestidos{Enter}');
 
-    expect(within(getNewForm()).getByRole('status')).toHaveTextContent(message);
+    await waitFor(() =>
+      expect(within(getNewForm()).getByRole('status')).toHaveTextContent(
+        message,
+      ),
+    );
     expect(getNewName()).toHaveValue('Vestidos');
     expect(getToasts()).toEqual([]);
 
     await userEvent.click(getButton('Cadastrar'));
+    await waitForToast('Vestidos foi cadastrada.');
     expect(within(getNewForm()).getByRole('status')).toBeEmptyDOMElement();
-    expect(getToastTexts()).toEqual(['Vestidos foi cadastrada.']);
   });
 
   it('should send it only once', async () => {
@@ -284,10 +299,10 @@ describe('edition', () => {
     await userEvent.click(getButton('Salvar'));
 
     expect(renameCategory).toHaveBeenCalledExactlyOnceWith(uuid(1), ' Jeans ');
+    await waitFor(() => expect(getButton('Editar Jeans')).toHaveFocus());
     expect(getNames()).toEqual(['Nova categoria', 'Jeans', 'Camisetas']);
-    expect(getToastTexts()).toEqual(['Jeans foi atualizada.']);
+    await waitForToast('Jeans foi atualizada.');
     expect(getMessage()).toBeEmptyDOMElement();
-    expect(getButton('Editar Jeans')).toHaveFocus();
   });
 
   it('should accept its own name, but not the name of another', async () => {
@@ -297,7 +312,7 @@ describe('edition', () => {
 
     await changeName('CALÇAS{Enter}');
     expect(renameCategory).toHaveBeenCalledTimes(1);
-    expect(getNames()).toContain('CALÇAS');
+    await waitFor(() => expect(getNames()).toContain('CALÇAS'));
   });
 
   it.each([
@@ -362,11 +377,9 @@ describe('edition', () => {
 
     await changeName('Jeans{Enter}');
 
-    expect(getMessage()).toHaveTextContent(
-      'Calças não existe mais. A lista foi atualizada.',
-    );
+    await waitForMessage('Calças não existe mais. A lista foi atualizada.');
     expect(getNames()).toEqual(['Nova categoria', 'Camisetas']);
-    expect(getTitle()).toHaveFocus();
+    await waitFor(() => expect(getTitle()).toHaveFocus());
     expect(getToasts()).toEqual([]);
   });
 });
@@ -377,18 +390,22 @@ describe('deletion', () => {
   });
 
   const remove = () => userEvent.click(getButton('Excluir Calças'));
+  /** Exclui e espera a tela mudar, para o próximo passo partir dela. */
+  async function removeAndWait() {
+    await remove();
+    await waitForMessage('Calças foi excluída.');
+    await waitFor(() => expect(getTitle()).toHaveFocus());
+  }
   const undo = () => userEvent.click(getButton('Desfazer'));
   const queryUndo = () => screen.queryByRole('button', { name: 'Desfazer' });
 
   it('should remove it and offer to undo, on the page', async () => {
-    await remove();
+    await removeAndWait();
 
     expect(removeCategory).toHaveBeenCalledExactlyOnceWith(uuid(1));
     expect(getNames()).toEqual(['Nova categoria', 'Camisetas']);
-    expect(getMessage()).toHaveTextContent('Calças foi excluída.');
     expect(queryUndo()).toBeInTheDocument();
     expect(getToasts()).toEqual([]);
-    expect(getTitle()).toHaveFocus();
     // A mensagem fica no topo, e a categoria podia estar bem abaixo
     expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts).toContain(
       getMessage(),
@@ -408,7 +425,7 @@ describe('deletion', () => {
 
       await remove();
 
-      expect(getMessage()).toHaveTextContent(message);
+      await waitForMessage(message);
       expect(queryUndo()).not.toBeInTheDocument();
       expect(getNames()).toContain('Calças');
       expect(getButton('Excluir Calças')).toHaveFocus();
@@ -420,11 +437,9 @@ describe('deletion', () => {
 
     await remove();
 
-    expect(getMessage()).toHaveTextContent(
-      'Calças não existe mais. A lista foi atualizada.',
-    );
+    await waitForMessage('Calças não existe mais. A lista foi atualizada.');
     expect(queryUndo()).not.toBeInTheDocument();
-    expect(getTitle()).toHaveFocus();
+    await waitFor(() => expect(getTitle()).toHaveFocus());
   });
 
   it.each([
@@ -441,7 +456,7 @@ describe('deletion', () => {
 
     await remove();
 
-    expect(getMessage()).toHaveTextContent(message);
+    await waitForMessage(message);
     expect(queryUndo()).not.toBeInTheDocument();
     expect(getNames()).toContain('Calças');
   });
@@ -468,7 +483,7 @@ describe('deletion', () => {
 
   it('should not offer to undo the previous one while deleting another', async () => {
     const { promise, resolve } = createDeferred<DeleteResult>();
-    await remove();
+    await removeAndWait();
     vi.mocked(removeCategory).mockReturnValue(promise);
 
     await userEvent.click(getButton('Excluir Camisetas'));
@@ -479,20 +494,20 @@ describe('deletion', () => {
   });
 
   it('should bring it back with undo', async () => {
-    await remove();
+    await removeAndWait();
 
     await undo();
 
     expect(addCategory).toHaveBeenCalledExactlyOnceWith('Calças');
+    await waitForToast('Calças voltou para a lista.');
+    await waitFor(() => expect(getMessage()).toBeEmptyDOMElement());
     expect(getNames()).toEqual(['Nova categoria', 'Camisetas', 'Calças']);
-    expect(getToastTexts()).toEqual(['Calças voltou para a lista.']);
-    expect(getMessage()).toBeEmptyDOMElement();
-    expect(getTitle()).toHaveFocus();
+    await waitFor(() => expect(getTitle()).toHaveFocus());
   });
 
   it('should undo only once', async () => {
     const { promise, resolve } = createDeferred<SaveResult>();
-    await remove();
+    await removeAndWait();
     vi.mocked(addCategory).mockReturnValue(promise);
 
     await undo();
@@ -504,7 +519,7 @@ describe('deletion', () => {
   });
 
   it('should not insist on undoing when the name was taken', async () => {
-    await remove();
+    await removeAndWait();
     vi.mocked(addCategory).mockResolvedValue({
       status: 'invalid',
       errors: { name: TAKEN },
@@ -512,41 +527,36 @@ describe('deletion', () => {
 
     await undo();
 
-    expect(getMessage()).toHaveTextContent(
+    await waitForMessage(
       'Calças não voltou para a lista: já existe uma categoria com esse nome.',
     );
     expect(queryUndo()).not.toBeInTheDocument();
-    expect(getTitle()).toHaveFocus();
+    await waitFor(() => expect(getTitle()).toHaveFocus());
     expect(getToasts()).toEqual([]);
   });
 
   it('should allow undoing again after a failure', async () => {
-    await remove();
+    await removeAndWait();
     vi.mocked(addCategory).mockRejectedValueOnce(new Error('offline'));
 
     await undo();
 
-    expect(getMessage()).toHaveTextContent(
-      `Calças não voltou para a lista. ${OFFLINE}`,
-    );
+    await waitForMessage(`Calças não voltou para a lista. ${OFFLINE}`);
     expect(getToasts()).toEqual([]);
     expect(getButton('Desfazer')).toHaveFocus();
 
     await undo();
-    await waitFor(() =>
-      expect(getToastTexts()).toEqual(['Calças voltou para a lista.']),
-    );
+    await waitForToast('Calças voltou para a lista.');
   });
 
   it.each([
     ['editing', () => userEvent.click(getButton('Editar Camisetas'))],
     ['adding', () => userEvent.type(getNewName(), 'Vestidos{Enter}')],
   ])('should clear the message when %s another', async (_, act) => {
-    await remove();
-    expect(getMessage()).not.toBeEmptyDOMElement();
+    await removeAndWait();
 
     await act();
 
-    expect(getMessage()).toBeEmptyDOMElement();
+    await waitFor(() => expect(getMessage()).toBeEmptyDOMElement());
   });
 });
