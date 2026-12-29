@@ -3,6 +3,7 @@ import {
   ProductRepository,
   ProductFilters,
   SIZES,
+  removeAccents,
 } from '@/domain/entities/product.entity';
 import { CategoryRepository } from '@/domain/entities/category.entity';
 
@@ -43,8 +44,12 @@ export class ListAllUseCase {
       throw new BadRequestError('minPrice não pode ser maior que maxPrice');
     }
 
+    // A busca ignora acentos: um nome só com eles equivale a um nome vazio.
     // O PostgreSQL não aceita o caractere nulo em textos
-    if (name !== undefined && (!name.trim() || name.includes('\0'))) {
+    if (
+      name !== undefined &&
+      (!removeAccents(name).trim() || name.includes('\0'))
+    ) {
       throw new BadRequestError('name inválido');
     }
 

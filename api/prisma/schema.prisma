@@ -26,6 +26,8 @@ model Category {
 model Product {
   id          String   @id @default(uuid())
   name        String
+  // Nome sem acentos, usado somente na busca
+  searchName  String   @map("search_name")
   description String
   price       Int
   categoryId  String   @map("category_id")

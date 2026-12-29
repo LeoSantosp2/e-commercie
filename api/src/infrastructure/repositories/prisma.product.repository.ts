@@ -5,6 +5,7 @@ import {
   ProductRepository,
   ProductData,
   ProductFilters,
+  removeAccents,
 } from '@/domain/entities/product.entity';
 
 // O enum é ordenado pela declaração no banco: P, M, G e GG
@@ -14,6 +15,9 @@ const include = {
     orderBy: { size: 'asc' },
   },
 } satisfies Prisma.ProductInclude;
+
+// O searchName existe apenas para a busca e não faz parte do produto retornado
+const omit = { searchName: true } satisfies Prisma.ProductOmit;
 
 // O Prisma não escapa os curingas do LIKE (%, _ e \) no contains
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
@@ -31,7 +35,10 @@ export class PrismaProductRepository implements ProductRepository {
       ...(size && { stocks: { some: { size, quantity: { gt: 0 } } } }),
       ...(Object.keys(price).length > 0 && { price }),
       ...(name && {
-        name: { contains: escapeLike(name), mode: 'insensitive' },
+        searchName: {
+          contains: escapeLike(removeAccents(name)),
+          mode: 'insensitive',
+        },
       }),
     };
 
@@ -41,6 +48,7 @@ export class PrismaProductRepository implements ProductRepository {
         take: limit,
         where: where,
         include,
+        omit,
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       }),
       prisma.product.count({
@@ -50,12 +58,16 @@ export class PrismaProductRepository implements ProductRepository {
   }
 
   async listOne(id: string) {
-    return await prisma.product.findUnique({ where: { id }, include });
+    return await prisma.product.findUnique({ where: { id }, include, omit });
   }
 
   async create({ stocks, ...product }: ProductData) {
     await prisma.product.create({
-      data: { ...product, stocks: { create: stocks } },
+      data: {
+        ...product,
+        searchName: removeAccents(product.name),
+        stocks: { create: stocks },
+      },
     });
   }
 
@@ -63,6 +75,7 @@ export class PrismaProductRepository implements ProductRepository {
     await prisma.product.update({
       data: {
         ...product,
+        searchName: removeAccents(product.name),
         // Substitui o estoque: remove os tamanhos omitidos e grava os demais
         stocks: {
           deleteMany: { size: { notIn: stocks.map((stock) => stock.size) } },
