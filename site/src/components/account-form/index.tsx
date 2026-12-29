@@ -7,16 +7,11 @@ import {
   getFormErrors,
   hasErrors,
   readFormValues,
+  REQUEST_ERROR,
   type FormErrors,
   type FormField,
   type FormResult,
 } from '@/utils/form-fields';
-
-/** A chamada ao servidor do site falhou, então não há resposta da API. */
-const REQUEST_ERROR: FormResult = {
-  status: 'failed',
-  message: 'Não foi possível conectar ao servidor. Tente novamente mais tarde.',
-};
 
 interface AccountFormProps<Name extends string> {
   /** Na ordem da tela. O campo `password` ganha o botão de mostrar a senha. */

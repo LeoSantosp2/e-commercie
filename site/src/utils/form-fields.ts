@@ -16,6 +16,12 @@ export type FormResult =
   | { status: 'invalid'; errors: FormErrors }
   | { status: 'failed'; message: string };
 
+/** A chamada ao servidor do site falhou, então não há resposta da API. */
+export const REQUEST_ERROR: FormResult = {
+  status: 'failed',
+  message: 'Não foi possível conectar ao servidor. Tente novamente mais tarde.',
+};
+
 export const EMAIL_FIELD: FormField<'email'> = {
   name: 'email',
   label: 'Email',
