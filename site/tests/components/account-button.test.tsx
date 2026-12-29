@@ -77,6 +77,16 @@ describe('LogoutButton', () => {
     expect(logoutCustomer).toHaveBeenCalledTimes(2);
   });
 
+  it('should run the given action instead of the default one', async () => {
+    const action = vi.fn(async () => {});
+    render(<LogoutButton className="" action={action} />);
+
+    await userEvent.click(getButton());
+
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(logoutCustomer).not.toHaveBeenCalled();
+  });
+
   it('should keep the cart of the browser', async () => {
     const cart = [{ productId: uuid(1), size: 'M', quantity: 2 }];
     vi.mocked(logoutCustomer).mockResolvedValue();
