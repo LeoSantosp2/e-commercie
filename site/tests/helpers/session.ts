@@ -18,8 +18,11 @@ export function getCookies() {
 }
 
 /** Cookies de quem já estava logado antes da requisição. */
-export function openSession(refreshToken: string) {
-  cookieStore.set({ name: 'access_token', value: `access-of-${refreshToken}` });
+export function openSession(
+  refreshToken: string,
+  accessToken = `access-of-${refreshToken}`,
+) {
+  cookieStore.set({ name: 'access_token', value: accessToken });
   cookieStore.set({ name: 'refresh_token', value: refreshToken });
 }
 

@@ -39,10 +39,11 @@ describe('createCustomer', () => {
 describe('login', () => {
   it('should send only the credentials, outside the URL', async () => {
     const { fetchMock, getPaths } = mockApi(() =>
-      jsonResponse({ accessToken: 'a', refreshToken: 'r' }),
+      jsonResponse({ id: 'u', accessToken: 'a', refreshToken: 'r' }),
     );
 
     await expect(login(CUSTOMER)).resolves.toEqual({
+      id: 'u',
       accessToken: 'a',
       refreshToken: 'r',
     });

@@ -1,4 +1,5 @@
 import type { Category } from '@/types/category';
+import type { Employee } from '@/types/employee';
 import type { ProductImage } from '@/types/image';
 import type { Product } from '@/types/product';
 
@@ -30,6 +31,17 @@ export function buildProduct(changes: Partial<Product> = {}): Product {
       { size: 'P', quantity: 10 },
       { size: 'M', quantity: 5 },
     ],
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+export function buildEmployee(changes: Partial<Employee> = {}): Employee {
+  return {
+    id: uuid(500),
+    name: 'João Souza',
+    email: 'joao@empresa.com',
     createdAt: DATE,
     updatedAt: DATE,
     ...changes,

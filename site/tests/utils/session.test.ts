@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/services/api';
 import { logout } from '@/services/auth';
-import { endSession, hasSession, saveSession } from '@/utils/session';
+import {
+  endSession,
+  getAccessToken,
+  hasSession,
+  saveSession,
+} from '@/utils/session';
 import { toSessionCookies } from '@/utils/session-cookies';
 import { isSessionEnded } from '@/utils/session-renewal';
 
@@ -47,6 +52,15 @@ describe('hasSession', () => {
     cookieStore.set(cookie);
 
     await expect(hasSession()).resolves.toBe(false);
+  });
+});
+
+describe('getAccessToken', () => {
+  it('should read only the access token', async () => {
+    await expect(getAccessToken()).resolves.toBeUndefined();
+
+    openSession('refresh-1', 'access-1');
+    await expect(getAccessToken()).resolves.toBe('access-1');
   });
 });
 
