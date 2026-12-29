@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   addMainImages,
   countProducts,
+  createProduct,
   getMainImage,
   getProduct,
   listAllProducts,
@@ -173,6 +174,44 @@ describe('listProductImages', () => {
 
     await expect(listProductImages('a/b')).resolves.toEqual(images);
     expect(getPaths()).toEqual(['/api/products/a%2Fb/images']);
+  });
+});
+
+describe('createProduct', () => {
+  const PRODUCT = {
+    name: 'Camiseta básica',
+    description: 'Camiseta de algodão com gola redonda',
+    price: 5990,
+    categoryId: uuid(900),
+    stocks: [{ size: 'P' as const, quantity: 10 }],
+  };
+
+  it('should send the product with the token', async () => {
+    const { fetchMock, getPaths } = mockApi(() =>
+      jsonResponse(
+        { status: 'success', message: 'Produto criado com sucesso' },
+        201,
+      ),
+    );
+
+    await expect(createProduct(PRODUCT, 'access-1')).resolves.toBeUndefined();
+
+    expect(getPaths()).toEqual(['/api/products']);
+    const init = fetchMock.mock.calls[0][1];
+    const headers = new Headers(init.headers);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual(PRODUCT);
+    expect(headers.get('Content-Type')).toBe('application/json');
+    expect(headers.get('Authorization')).toBe('Bearer access-1');
+  });
+
+  it('should reject with the message of the API', async () => {
+    mockApi(() => errorResponse(404, 'Categoria não encontrada'));
+
+    await expect(createProduct(PRODUCT, 'access-1')).rejects.toMatchObject({
+      status: 404,
+      message: 'Categoria não encontrada',
+    });
   });
 });
 

@@ -11,10 +11,11 @@ import AdminProductsPage, {
   metadata as productsMetadata,
 } from '@/app/admin/produtos/page';
 import { ApiError } from '@/services/api';
+import { listCategories } from '@/services/categories';
 import { findEmployee } from '@/services/employees';
 
 import { buildAccessToken } from '../helpers/access-token';
-import { buildEmployee, uuid } from '../helpers/factories';
+import { buildCategory, buildEmployee, uuid } from '../helpers/factories';
 import { openSession, resetSessions } from '../helpers/session';
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -29,8 +30,10 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => router,
 }));
+vi.mock('@/services/categories');
 vi.mock('@/services/employees');
 vi.mock('@/components/admin-header/actions');
+vi.mock('@/containers/admin-products/actions');
 
 // O acesso a cada página está em admin-access.test.ts
 beforeEach(() => {
@@ -85,11 +88,15 @@ describe('AdminProductsPage', () => {
     openUserSession();
     vi.mocked(findEmployee).mockResolvedValue(buildEmployee());
 
-    render(await AdminProductsPage());
+    vi.mocked(listCategories).mockResolvedValue([buildCategory()]);
+
+    // O Vitest não renderiza o contêiner assíncrono: a página o devolve pronto
+    const { type: Container } = await AdminProductsPage();
+    render(await Container());
 
     expect(productsMetadata.title).toBe('Produtos');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Produtos' }),
+      screen.getByRole('heading', { level: 1, name: 'Novo produto' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled();
   });

@@ -51,6 +51,19 @@ const ACTIONS = (
 /** Abertas a todos: entrar, e encerrar a sessão de quem chama. */
 const PUBLIC_ACTIONS = ['loginEmployee', 'logoutEmployee'];
 
+/** Argumentos que passariam pela validação, para só o acesso impedir a action. */
+const VALID_ARGS: Record<string, unknown[]> = {
+  addProduct: [
+    {
+      name: 'Camiseta básica',
+      description: 'Camiseta de algodão',
+      categoryId: uuid(900),
+      price: '5990',
+      stocks: { P: '10' },
+    },
+  ],
+};
+
 const openUserSession = () =>
   openSession('refresh-1', buildAccessToken({ sub: uuid(500) }));
 const ROLE_CHECK = [`/api/users/employees/${uuid(500)}`];
@@ -66,6 +79,7 @@ it('should find the actions of the admin', () => {
       'addCategory',
       'renameCategory',
       'removeCategory',
+      'addProduct',
     ]),
   );
 });
@@ -80,10 +94,10 @@ it('should have no action inside a component, which this test cannot call', () =
 
 describe.each(ACTIONS.filter(({ name }) => !PUBLIC_ACTIONS.includes(name)))(
   '$name',
-  ({ action }) => {
+  ({ name, action }) => {
     // Com dados inválidos também: o acesso é verificado antes deles
     describe.each([
-      { data: 'valid', args: [uuid(1), 'Vestidos'] },
+      { data: 'valid', args: VALID_ARGS[name] ?? [uuid(1), 'Vestidos'] },
       { data: 'missing', args: [] },
     ])('with $data data', ({ args }) => {
       it('should send a visitor to the login, before any API call', async () => {
