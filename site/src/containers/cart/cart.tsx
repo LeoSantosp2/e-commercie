@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
+import { toast } from 'react-toastify';
 
 import { Notice } from '@/components/notice';
 import { RetryButton } from '@/components/retry-button';
@@ -81,11 +82,10 @@ export function Cart() {
     // A linha precisa estar na tela para receber o foco
     const isSaved = flushSync(() => {
       const result = restoreToCart(item, index);
-      setMessage(
-        result ? { text: `${label}, voltou para o carrinho.` } : SAVE_ERROR,
-      );
+      setMessage(result ? undefined : SAVE_ERROR);
       return result;
     });
+    if (isSaved) toast.success(`${label}, voltou para o carrinho.`);
     focusElement(isSaved ? getLineId(item) : TITLE_ID);
   }
 

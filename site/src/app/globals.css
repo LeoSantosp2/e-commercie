@@ -143,3 +143,44 @@
     outline-offset: 3px;
   }
 }
+
+/* Avisos do react-toastify. Fora das camadas do Tailwind porque os estilos da
+   biblioteca também estão, e teriam prioridade. */
+.Toastify {
+  --toastify-color-light: var(--color-field);
+  --toastify-text-color-light: var(--color-foreground);
+  --toastify-icon-color-success: var(--color-accent);
+  --toastify-font-family: var(--font-inter), system-ui, sans-serif;
+  --toastify-toast-width: 360px;
+  --toastify-toast-bd-radius: 16px;
+  --toastify-toast-shadow:
+    0 0 0 1px var(--color-line), 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+/* Abaixo do cabeçalho, para não cobrir os botões dele. */
+.Toastify .Toastify__toast-container {
+  top: 96px;
+}
+
+.Toastify .Toastify__toast {
+  margin-bottom: 12px;
+  border-radius: var(--toastify-toast-bd-radius);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 480px) {
+  .Toastify .Toastify__toast-container {
+    width: 100%;
+    padding-inline: 16px;
+  }
+}
+
+/* A biblioteca espera o fim das animações para remover o aviso: elas precisam
+   existir, mesmo que não sejam percebidas. */
+@media (prefers-reduced-motion: reduce) {
+  .Toastify .Toastify__toast,
+  .Toastify .Toastify__toast-icon {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

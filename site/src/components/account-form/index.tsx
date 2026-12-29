@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { toast } from 'react-toastify';
 
 import {
   getFormErrors,
@@ -11,20 +12,10 @@ import {
   type FormResult,
 } from '@/utils/form-fields';
 
-type Feedback = Exclude<FormResult, { status: 'invalid' }> & {
-  /** Algum campo mudou enquanto a API respondia. */
-  wasEdited?: boolean;
-};
-
 /** A chamada ao servidor do site falhou, então não há resposta da API. */
-const REQUEST_ERROR: Feedback = {
+const REQUEST_ERROR: FormResult = {
   status: 'failed',
   message: 'Não foi possível conectar ao servidor. Tente novamente mais tarde.',
-};
-
-const EDITED_ERROR: Feedback = {
-  status: 'failed',
-  message: 'Você mudou os dados durante o envio. Envie de novo.',
 };
 
 interface AccountFormProps<Name extends string> {
@@ -34,7 +25,9 @@ interface AccountFormProps<Name extends string> {
   action: (data: FormData) => Promise<FormResult>;
   submitLabel: string;
   pendingLabel: string;
-  successMessage: React.ReactNode;
+  successMessage: string;
+  /** Sai da tela. Sem isto, o formulário é limpo para um novo envio. */
+  onSuccess?: () => void;
 }
 
 /** Os campos não são controlados: o que foi digitado continua após um erro. */
@@ -44,9 +37,10 @@ export function AccountForm<Name extends string>({
   submitLabel,
   pendingLabel,
   successMessage,
+  onSuccess,
 }: AccountFormProps<Name>) {
   const [errors, setErrors] = useState<FormErrors>({});
-  const [feedback, setFeedback] = useState<Feedback>();
+  const [failure, setFailure] = useState<string>();
   const [wasSubmitted, setWasSubmitted] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -60,7 +54,7 @@ export function AccountForm<Name extends string>({
   function handleChange(event: React.ChangeEvent<HTMLFormElement>) {
     const changedField: string = event.target.name;
 
-    setFeedback(undefined);
+    setFailure(undefined);
     if (!wasSubmitted) return;
 
     const newErrors = getFormErrors(
@@ -82,12 +76,20 @@ export function AccountForm<Name extends string>({
     const invalid = getFormErrors(fields, values);
 
     setWasSubmitted(true);
-    setFeedback(undefined);
+    setFailure(undefined);
     setErrors(invalid);
     if (hasErrors(invalid)) return focusFirstInvalid(form, invalid);
 
     startTransition(async () => {
       const result = await action(data).catch(() => REQUEST_ERROR);
+
+      if (result.status === 'failed') return setFailure(result.message);
+
+      if (result.status === 'success' && onSuccess) {
+        toast.success(successMessage);
+        // Em uma transição, o botão fica ocupado até a outra página abrir
+        return startTransition(onSuccess);
+      }
 
       const current = readFormValues(fields, new FormData(form));
       const edited = fields.filter(
@@ -101,19 +103,21 @@ export function AccountForm<Name extends string>({
 
         setErrors({ ...getFormErrors(fields, current), ...refused });
         if (hasErrors(refused)) focusFirstInvalid(form, refused);
-        else setFeedback(EDITED_ERROR);
+        else setFailure('Você mudou os dados durante o envio. Envie de novo.');
         return;
       }
 
-      const wasEdited = edited.length > 0;
-
-      setFeedback({ ...result, wasEdited });
-      if (result.status === 'success') {
-        if (!wasEdited) form.reset();
-        setErrors({});
-        setWasSubmitted(false);
-        setIsPasswordVisible(false);
+      if (edited.length > 0) {
+        toast.success(
+          `${successMessage} O que você mudou durante o envio não foi incluído.`,
+        );
+      } else {
+        toast.success(successMessage);
+        form.reset();
       }
+      setErrors({});
+      setWasSubmitted(false);
+      setIsPasswordVisible(false);
     });
   }
 
@@ -173,15 +177,8 @@ export function AccountForm<Name extends string>({
       >
         {isPending ? pendingLabel : submitLabel}
       </button>
-      <p
-        role="status"
-        className={`font-medium ${feedback?.status === 'failed' ? 'text-danger' : ''}`}
-      >
-        {feedback?.status === 'success' && successMessage}
-        {feedback?.status === 'success' &&
-          feedback.wasEdited &&
-          ' O que você mudou durante o envio não foi incluído.'}
-        {feedback?.status === 'failed' && feedback.message}
+      <p role="status" className="text-danger font-medium">
+        {failure}
       </p>
     </form>
   );

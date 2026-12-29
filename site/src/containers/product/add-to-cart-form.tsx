@@ -2,12 +2,18 @@
 
 import Link from 'next/link';
 import { useId, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import type { Product, Size } from '@/types/product';
 import { addToCart, type AddToCartResult } from '@/utils/cart';
 import { SIZES } from '@/utils/sizes';
 
-type Feedback = AddToCartResult | { status: 'missing-size' };
+type Feedback =
+  | Exclude<AddToCartResult, { status: 'added' }>
+  | { status: 'missing-size' };
+
+const CART_LINK_CLASSES =
+  'text-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4';
 
 interface AddToCartFormProps {
   product: Pick<Product, 'id' | 'name' | 'stocks'>;
@@ -28,10 +34,31 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setFeedback(
-      size
-        ? addToCart(product.id, size, getStock(size))
-        : { status: 'missing-size' },
+    if (!size) return setFeedback({ status: 'missing-size' });
+
+    const result = addToCart(product.id, size, getStock(size));
+    if (result.status !== 'added') return setFeedback(result);
+
+    setFeedback(undefined);
+    notifyAdded(result.quantity);
+  }
+
+  function notifyAdded(quantity: number) {
+    const pieces = quantity > 1 ? ` (${quantity} peças)` : '';
+
+    // O aviso novo substitui o anterior, que teria a quantidade antiga
+    toast.dismiss();
+    toast.success(
+      <p className="flex flex-wrap items-center gap-x-3.5 wrap-anywhere">
+        {`${product.name}, tamanho ${size}, está no carrinho${pieces}.`}
+        <Link
+          href="/carrinho"
+          onClick={() => toast.dismiss()}
+          className={CART_LINK_CLASSES}
+        >
+          Ver carrinho
+        </Link>
+      </p>,
     );
   }
 
@@ -43,12 +70,6 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
         return 'Não foi possível salvar o carrinho neste navegador. Nada foi adicionado.';
       case 'limit-reached':
         return `Seu carrinho já tem todas as peças disponíveis no tamanho ${size}.`;
-      case 'added': {
-        // A quantidade muda o texto, para o leitor de tela anunciar de novo.
-        const pieces =
-          feedback.quantity > 1 ? ` (${feedback.quantity} peças)` : '';
-        return `${product.name}, tamanho ${size}, está no carrinho${pieces}.`;
-      }
     }
   }
 
@@ -97,12 +118,8 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
           className={`flex flex-wrap items-center gap-x-3.5 font-medium ${isError ? 'text-danger' : ''}`}
         >
           {getMessage()}
-          {(feedback?.status === 'added' ||
-            feedback?.status === 'limit-reached') && (
-            <Link
-              href="/carrinho"
-              className="text-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-            >
+          {feedback?.status === 'limit-reached' && (
+            <Link href="/carrinho" className={CART_LINK_CLASSES}>
               Ver carrinho
             </Link>
           )}

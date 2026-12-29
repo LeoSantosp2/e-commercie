@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
 import { ThemeScript } from '@/components/theme-toggle/theme-script';
+import { Toaster } from '@/components/toaster';
 
 import './globals.css';
 
@@ -23,7 +24,10 @@ export default function RootLayout({
       <head>
         <ThemeScript />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }
