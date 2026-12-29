@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   addMainImages,
+  countProducts,
   getMainImage,
   getProduct,
   listAllProducts,
@@ -68,6 +69,28 @@ describe('listProducts', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+});
+
+describe('countProducts', () => {
+  it('should read the total, loading a single product', async () => {
+    const { fetchMock } = mockApi(() =>
+      jsonResponse({ data: [buildProduct()], total: 42 }),
+    );
+
+    await expect(countProducts(uuid(900))).resolves.toBe(42);
+
+    expect(Object.fromEntries(fetchMock.mock.calls[0][0].searchParams)).toEqual(
+      { categoryId: uuid(900), skip: '0', limit: '1' },
+    );
+  });
+
+  it('should reject when the API fails', async () => {
+    mockApi(() => errorResponse(500, 'Erro interno do servidor'));
+
+    await expect(countProducts(uuid(900))).rejects.toMatchObject({
+      status: 500,
+    });
+  });
 });
 
 describe('listAllProducts', () => {

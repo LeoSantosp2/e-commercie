@@ -10,14 +10,17 @@ describe('loadOrNull', () => {
     expect(result).toEqual([1]);
   });
 
-  it('should log an API failure and resolve to null', async () => {
+  it('should log an API failure without its cause and resolve to null', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const error = new ApiError(503, 'Fora do ar');
+    // A causa pode citar um trecho da resposta, com dados pessoais
+    const error = new ApiError(502, 'Resposta inválida', {
+      cause: new SyntaxError('Unexpected token in "joao@empresa.com"'),
+    });
 
     const result = await loadOrNull(Promise.reject(error), 'Falha');
 
     expect(result).toBeNull();
-    expect(log).toHaveBeenCalledWith('Falha:', error);
+    expect(log).toHaveBeenCalledExactlyOnceWith('Falha: 502 Resposta inválida');
   });
 
   it('should rethrow errors that did not come from the API', async () => {
