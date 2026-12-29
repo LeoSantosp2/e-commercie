@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AdminCategoriesContainer } from '@/containers/admin-categories';
+
 import { errorResponse, jsonResponse, mockApi } from '../helpers/api';
 import { buildAccessToken } from '../helpers/access-token';
 import { buildEmployee, uuid } from '../helpers/factories';
@@ -94,6 +96,12 @@ describe('employee', () => {
   beforeEach(() => {
     openEmployeeSession();
     mockApi(() => jsonResponse(buildEmployee()));
+  });
+
+  it('should open the categories', async () => {
+    await expect(openPage('categorias/page.tsx')).resolves.toMatchObject({
+      type: AdminCategoriesContainer,
+    });
   });
 
   it.each(['page.tsx', PUBLIC_PAGE])(
