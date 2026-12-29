@@ -132,6 +132,7 @@ describe('product router', () => {
       ['name=a&name=b', 'name inválido'],
       ['name=%00', 'name inválido'],
       ['name=a%00b', 'name inválido'],
+      ['name=%CC%81', 'name inválido'],
     ])('should answer 400 for %s', async (query, message) => {
       const response = await request(app).get(
         `/api/products?skip=0&limit=10&categoryId=${IDS.category}&${query}`,

@@ -79,6 +79,7 @@ describe('product ListAllUseCase', () => {
     ['equal prices', { minPrice: 10000, maxPrice: 10000 }],
     ['prices equal to 0', { minPrice: 0, maxPrice: 0 }],
     ['a name', { name: 'Camisa Polo' }],
+    ['an accented name', { name: 'Cal\u00e7a' }],
     ['the highest price', { minPrice: 2147483647, maxPrice: 2147483647 }],
   ])('should forward the filters with %s', async (_, partial) => {
     const { useCase, productRepository, categoryRepository } = setup();
@@ -186,12 +187,16 @@ describe('product ListAllUseCase', () => {
       },
     );
 
-    it.each([[''], ['   '], ['\0'], ['cami\0sa']])(
-      'should throw BadRequestError for name=%j',
-      async (name) => {
-        await expectBadRequest({ name }, 'name inválido');
-      },
-    );
+    it.each([
+      ['empty', ''],
+      ['blank', '   '],
+      ['a null character', '\0'],
+      ['text with a null character', 'cami\0sa'],
+      ['only an accent', '\u0301'],
+      ['only accents and spaces', ' \u0301 '],
+    ])('should throw BadRequestError when the name is %s', async (_, name) => {
+      await expectBadRequest({ name }, 'name inválido');
+    });
 
     it('should report the size and the prices before the name', async () => {
       await expectBadRequest(

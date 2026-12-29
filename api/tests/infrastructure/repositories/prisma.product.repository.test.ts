@@ -23,6 +23,7 @@ const body = {
 };
 
 const { stocks, ...productData } = body;
+const storedProduct = { ...productData, searchName: 'Notebook' };
 
 const include = {
   stocks: {
@@ -30,6 +31,8 @@ const include = {
     orderBy: { size: 'asc' },
   },
 };
+
+const omit = { searchName: true };
 
 describe('PrismaProductRepository', () => {
   const repository = new PrismaProductRepository();
@@ -52,6 +55,7 @@ describe('PrismaProductRepository', () => {
         take: 5,
         where: { categoryId: IDS.category },
         include,
+        omit,
         orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       });
       expect(prisma.product.count).toHaveBeenCalledWith({
@@ -113,7 +117,7 @@ describe('PrismaProductRepository', () => {
       [
         'part of the name in any case',
         { categoryId: '', name: 'Camisa' },
-        { name: { contains: 'Camisa', mode: 'insensitive' } },
+        { searchName: { contains: 'Camisa', mode: 'insensitive' } },
       ],
       [
         'every filter combined',
@@ -128,7 +132,7 @@ describe('PrismaProductRepository', () => {
           categoryId: IDS.category,
           stocks: { some: { size: 'GG', quantity: { gt: 0 } } },
           price: { gte: 10000, lte: 20000 },
-          name: { contains: 'camisa', mode: 'insensitive' },
+          searchName: { contains: 'camisa', mode: 'insensitive' },
         },
       ],
     ])(
@@ -143,6 +147,7 @@ describe('PrismaProductRepository', () => {
               take: 10,
               where,
               include,
+              omit,
               orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
             },
           ],
@@ -162,12 +167,33 @@ describe('PrismaProductRepository', () => {
   ])('listAll should escape the name %s as %s', async (name, contains) => {
     await repository.listAll(0, 10, { categoryId: '', name });
 
-    const where = { name: { contains, mode: 'insensitive' } };
+    const where = { searchName: { contains, mode: 'insensitive' } };
     expect(prisma.product.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where }),
     );
     expect(prisma.product.count).toHaveBeenCalledWith({ where });
   });
+
+  // Os acentos usam escapes para distinguir as formas composta e decomposta
+  it.each([
+    ['without accents', 'calca', 'calca'],
+    ['with composed accents', 'cal\u00e7a', 'calca'],
+    ['with decomposed accents', 'calc\u0327a', 'calca'],
+    ['with uppercase accents', 'T\u00caNIS', 'TENIS'],
+    ['with accents and wildcards', 'cal\u00e7a_50%', String.raw`calca\_50\%`],
+    ['with an accent on a wildcard', '50%\u0301', String.raw`50\%`],
+  ])(
+    'listAll should search only the unaccented name for a term %s',
+    async (_, name, contains) => {
+      await repository.listAll(0, 10, { categoryId: '', name });
+
+      const where = { searchName: { contains, mode: 'insensitive' } };
+      expect(prisma.product.findMany.mock.calls).toStrictEqual([
+        [expect.objectContaining({ where })],
+      ]);
+      expect(prisma.product.count.mock.calls).toStrictEqual([[{ where }]]);
+    },
+  );
 
   it('listOne should find the product by id', async () => {
     const product = makeProduct();
@@ -177,6 +203,7 @@ describe('PrismaProductRepository', () => {
     expect(prisma.product.findUnique).toHaveBeenCalledWith({
       where: { id: IDS.product },
       include,
+      omit,
     });
   });
 
@@ -190,7 +217,7 @@ describe('PrismaProductRepository', () => {
     await repository.create(body);
 
     expect(prisma.product.create).toHaveBeenCalledWith({
-      data: { ...productData, stocks: { create: stocks } },
+      data: { ...storedProduct, stocks: { create: stocks } },
     });
   });
 
@@ -198,7 +225,7 @@ describe('PrismaProductRepository', () => {
     await repository.create({ ...body, stocks: [] });
 
     expect(prisma.product.create).toHaveBeenCalledWith({
-      data: { ...productData, stocks: { create: [] } },
+      data: { ...storedProduct, stocks: { create: [] } },
     });
   });
 
@@ -207,7 +234,7 @@ describe('PrismaProductRepository', () => {
 
     expect(prisma.product.update).toHaveBeenCalledWith({
       data: {
-        ...productData,
+        ...storedProduct,
         stocks: {
           deleteMany: { size: { notIn: ['P', 'GG'] } },
           upsert: [
@@ -233,10 +260,36 @@ describe('PrismaProductRepository', () => {
 
     expect(prisma.product.update).toHaveBeenCalledWith({
       data: {
-        ...productData,
+        ...storedProduct,
         stocks: { deleteMany: { size: { notIn: [] } }, upsert: [] },
       },
       where: { id: IDS.product },
+    });
+  });
+
+  describe.each([
+    ['composed', 'Cal\u00e7a T\u00c9RMICA 50%'],
+    ['decomposed', 'Calc\u0327a TE\u0301RMICA 50%'],
+  ])('with a name in the %s form', (_, name) => {
+    // O curinga só é escapado na busca, nunca no valor gravado
+    const expected = expect.objectContaining({
+      name,
+      searchName: 'Calca TERMICA 50%',
+    });
+
+    it('create should store the original and the unaccented names', async () => {
+      await repository.create({ ...body, name });
+
+      expect(prisma.product.create).toHaveBeenCalledWith({ data: expected });
+    });
+
+    it('update should store the original and the unaccented names', async () => {
+      await repository.update(IDS.product, { ...body, name });
+
+      expect(prisma.product.update).toHaveBeenCalledWith({
+        data: expected,
+        where: { id: IDS.product },
+      });
     });
   });
 
