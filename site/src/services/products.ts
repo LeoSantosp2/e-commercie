@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { ProductImage } from '@/types/image';
 import type {
+  NewProduct,
   Product,
   ProductList,
   ProductWithImage,
@@ -78,6 +79,14 @@ export async function listAllProducts(
 
 export function getProduct(id: string) {
   return api<Product>(`/products/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Só para funcionários. Falha com 404 se a categoria não existir. A API não
+ * informa o id do produto criado.
+ */
+export async function createProduct(product: NewProduct, accessToken?: string) {
+  await api('/products', { method: 'POST', body: product, accessToken });
 }
 
 /** Ordenadas por posição. */

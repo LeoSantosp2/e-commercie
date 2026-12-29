@@ -19,6 +19,8 @@ export interface Product {
   updatedAt: string;
 }
 
+export type NewProduct = Omit<Product, 'id' | 'createdAt' | 'updatedAt'>;
+
 export interface ProductWithImage {
   product: Product;
   /** Imagem principal, se houver. */
