@@ -1,19 +1,47 @@
+import Link from 'next/link';
+
 import { AdminHeader } from '@/components/admin-header';
+import { listCategories } from '@/services/categories';
 import { getWallColors } from '@/utils/wall-colors';
 
-/** Provisória, até a tela de produtos existir. */
-export function AdminProductsContainer() {
+import { ProductForm } from './product-form';
+
+export async function AdminProductsContainer() {
+  // Se falhar, `app/admin/error.tsx` permite tentar de novo
+  const categories = await listCategories();
+
   return (
     <div className="flex min-h-dvh flex-col">
       <AdminHeader />
       <main className="px-gutter flex-1 pt-3 pb-14">
         <section
-          className={`flex flex-col gap-4 rounded-3xl p-[clamp(20px,2.5vw,36px)] ${getWallColors(2)}`}
+          className={`rounded-3xl p-[clamp(20px,2.5vw,36px)] ${getWallColors(2)}`}
         >
-          <h1 className="text-title-md font-semibold">Produtos</h1>
-          <p className="text-lg">Esta página está em construção.</p>
+          {categories.length > 0 ? (
+            <ProductForm categories={categories} />
+          ) : (
+            <NoCategories />
+          )}
         </section>
       </main>
+    </div>
+  );
+}
+
+/** Todo produto precisa de uma categoria. */
+function NoCategories() {
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <h1 className="text-title-md font-semibold">Novo produto</h1>
+      <p className="text-lg">
+        Ainda não há categorias. Cadastre uma antes de adicionar produtos.
+      </p>
+      <Link
+        href="/admin/categorias"
+        className="bg-accent text-accent-foreground inline-flex h-12 items-center rounded-full px-[26px] font-semibold"
+      >
+        Cadastrar categoria
+      </Link>
     </div>
   );
 }
