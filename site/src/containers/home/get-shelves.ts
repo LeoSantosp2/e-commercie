@@ -15,11 +15,11 @@ export interface ShelfData {
 }
 
 async function getShelf(category: Category, query: string): Promise<ShelfData> {
-  // A busca pelo nome da categoria mostra a prateleira toda. Sem busca, o texto
-  // vazio está contido em qualquer nome
-  const matchesCategory = normalizeText(category.name).includes(
-    normalizeText(query),
-  );
+  // A busca pelo nome da categoria mostra a prateleira toda. Uma busca só com
+  // acentos fica vazia, e o texto vazio está contido em qualquer nome
+  const search = normalizeText(query);
+  const matchesCategory =
+    !query || (search !== '' && normalizeText(category.name).includes(search));
 
   const { data } = await listProducts({
     skip: 0,

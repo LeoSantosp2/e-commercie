@@ -7,6 +7,7 @@ import type {
   ProductWithImage,
   Size,
 } from '@/types/product';
+import { normalizeText } from '@/utils/normalize-text';
 
 import { api, ApiError } from './api';
 
@@ -14,7 +15,7 @@ const BATCH_SIZE = 100;
 
 export interface ProductFilters {
   categoryId?: string;
-  /** Parte do nome. A API diferencia acentos e não aceita texto vazio. */
+  /** Parte do nome, sem diferenciar maiúsculas nem acentos. */
   name?: string;
   /** Só produtos com estoque disponível no tamanho. */
   size?: Size;
@@ -29,8 +30,19 @@ interface ListProductsParams extends ProductFilters {
   limit: number;
 }
 
+/** Textos que a API recusa: só com acentos, sem letras, ou com caractere nulo. */
+function isSearchable(name: string) {
+  return normalizeText(name) !== '' && !name.includes('\0');
+}
+
 /** Do mais recente para o mais antigo. */
-export function listProducts(params: ListProductsParams) {
+export async function listProducts(
+  params: ListProductsParams,
+): Promise<ProductList> {
+  // Nenhum nome tem esse texto. Com ele, a API responderia 400
+  if (params.name !== undefined && !isSearchable(params.name)) {
+    return { data: [], total: 0 };
+  }
   return api<ProductList>('/products', { query: { ...params } });
 }
 
