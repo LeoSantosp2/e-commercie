@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { CartLink } from '@/components/cart-link';
 import { ThemeToggle } from '@/components/theme-toggle';
 
+import { AccountButton } from './account-button';
+
 interface HeaderProps {
   /** Campo de busca da página, exibido entre o logo e os botões. */
   children?: React.ReactNode;
@@ -31,12 +33,7 @@ export function Header({ children, isMinimal = false }: HeaderProps) {
         {!isMinimal && (
           <>
             <CartLink />
-            <Link
-              href="/cadastro"
-              className="bg-accent text-accent-foreground text-compact inline-flex h-11 items-center rounded-full px-3 font-semibold min-[481px]:px-[18px] min-[481px]:text-base"
-            >
-              Cadastre-se
-            </Link>
+            <AccountButton />
           </>
         )}
       </div>
