@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages, plus the employee login. `/admin/produtos` is a placeholder. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -64,7 +64,9 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - `hasSession` tells whether there is a user (refresh token cookie present). The header uses it, including on the 404 page, which makes every route dynamic.
 - Refresh tokens are single use. Reusing one revokes all of the user's sessions, so never call `refreshTokens` directly: `renewSession` in `src/utils/session-renewal.ts` shares one call between concurrent requests and remembers every token of a session for 7 days, so a browser that comes back with an already exchanged token gets the current pair. This lives in memory (up to 100,000 tokens): it does not work across several server instances or survive a restart. A forgotten token goes to the API, which revokes the sessions if it was already used.
 - Server Components cannot write cookies while rendering, so never refresh tokens there.
-- The login response and the JWT do not include the user's role. A user can be a customer, an employee, or both.
+- The login response and the JWT do not include the user's role. A user can be a customer, an employee, or both. `findEmployee` in `src/services/employees.ts` is the only way to know: the API answers 404 when the user is not an employee. Do not use the `GET /users/employees` list, which does not exist in production.
+- Every admin page and Server Action must call `requireEmployee` (`src/utils/employee-access.ts`) first; a layout check is not enough, since layouts do not re-render on every navigation. It sends visitors and customers to `/admin/login`. If the API cannot confirm, it throws, and `src/app/admin/error.tsx` offers a retry.
+- The employee login only saves the session after confirming the role; otherwise it revokes the new tokens and keeps the previous session.
 - The API enforces permissions. Hiding admin UI is not access control, and Server Actions must handle 401 and 403.
 
 **Known gaps in the API.** Do not invent endpoints; ask before working around these:
