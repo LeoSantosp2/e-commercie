@@ -19,6 +19,11 @@ export async function hasSession() {
   return Boolean((await cookies()).get(REFRESH_TOKEN_COOKIE)?.value);
 }
 
+/** Não verificado: só a API sabe se ele é válido. */
+export async function getAccessToken() {
+  return (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
+}
+
 /** Só funciona em Server Actions: a renderização não pode gravar cookies. */
 export async function saveSession(tokens: AuthTokens) {
   const cookieStore = await cookies();

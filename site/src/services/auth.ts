@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { AuthTokens } from '@/types/auth';
+import type { AuthTokens, LoginResponse } from '@/types/auth';
 
 import { api } from './api';
 
@@ -15,7 +15,7 @@ interface Credentials {
  * tentativas.
  */
 export function login({ email, password }: Credentials) {
-  return api<AuthTokens>('/auth/login', {
+  return api<LoginResponse>('/auth/login', {
     method: 'POST',
     body: { email, password },
   });
