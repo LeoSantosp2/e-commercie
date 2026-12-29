@@ -46,6 +46,13 @@ export async function listProducts(
   return api<ProductList>('/products', { query: { ...params } });
 }
 
+/** Quantos produtos a categoria tem. A API só informa junto com a lista. */
+export async function countProducts(categoryId: string) {
+  const { total } = await listProducts({ categoryId, skip: 0, limit: 1 });
+
+  return total;
+}
+
 /**
  * Busca todos os produtos que atendem aos filtros, em lotes. Serve para o que a
  * API não faz, como ordenar: o custo cresce com a quantidade de produtos.

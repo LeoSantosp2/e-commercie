@@ -14,3 +14,25 @@ export async function listCategories() {
 export function getCategory(id: string) {
   return api<Category>(`/categories/${encodeURIComponent(id)}`);
 }
+
+// Só para funcionários. A API não documenta uma recusa a nomes repetidos
+
+export async function createCategory(name: string, accessToken?: string) {
+  await api('/categories', { method: 'POST', body: { name }, accessToken });
+}
+
+export function updateCategory(id: string, name: string, accessToken?: string) {
+  return api<void>(`/categories/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: { name },
+    accessToken,
+  });
+}
+
+/** Falha com 400 se a categoria tiver produtos. */
+export function deleteCategory(id: string, accessToken?: string) {
+  return api<void>(`/categories/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    accessToken,
+  });
+}
