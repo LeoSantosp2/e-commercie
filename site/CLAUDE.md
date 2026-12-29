@@ -42,6 +42,7 @@ The previous front-end was removed in commit `0267570`. It can be consulted with
 - URLs are in Portuguese: `/carrinho`, `/produto/[id]`.
 - Use Server Components by default. Add `'use client'` only for interactivity or browser APIs, on the smallest component possible.
 - Tailwind 4 is configured in CSS (`@theme` in `src/app/globals.css`). There is no `tailwind.config.js`; do not create one.
+- Success messages use `toast.success` from `react-toastify`. The only container is `components/toaster`, in the root layout; its colors come from the theme tokens, in `globals.css`, so do not set the `theme` prop. Errors and validation stay inline, next to what caused them.
 - Commits follow Conventional Commits with a scope: `feat(site): ...`.
 
 ## API integration
@@ -52,7 +53,7 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - Routes are under `/api`; the default port is 3333. In development, Swagger UI is at `/api/docs` and the OpenAPI document at `/api/docs.json`.
 - Errors have the shape `{ status: 'error', message, details? }`, with `message` in Portuguese.
 - Creation returns a success message, not the created entity. `PUT` and `DELETE` return 204 with no body.
-- `GET /products` requires `skip` and `limit` and returns `{ data, total }`, newest first; there is no sorting parameter. Optional filters, combinable: `categoryId`, `size` (only with stock available), `minPrice` and `maxPrice` (cents, both inclusive) and `name` (part of the name, case-insensitive but accent-sensitive). Other lists return plain arrays.
+- `GET /products` requires `skip` and `limit` and returns `{ data, total }`, newest first; there is no sorting parameter. Optional filters, combinable: `categoryId`, `size` (only with stock available), `minPrice` and `maxPrice` (cents, both inclusive) and `name` (part of the name, case- and accent-insensitive). The API answers 400 to a `name` with only combining accents or with a null character; `listProducts` returns an empty list for these without calling it. Other lists return plain arrays.
 - `price` is an integer in cents. Stock is per size: `P`, `M`, `G`, `GG`.
 - Products do not include images: fetch `/products/:productId/images`. Files are served at `/uploads/{storageKey}`, outside `/api`.
 
