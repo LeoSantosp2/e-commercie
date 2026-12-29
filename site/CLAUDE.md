@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages, plus the employee login. `/admin/produtos` is a placeholder. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages, plus the employee login and the admin categories page. `/admin/produtos` is a placeholder. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -42,7 +42,7 @@ The previous front-end was removed in commit `0267570`. It can be consulted with
 - URLs are in Portuguese: `/carrinho`, `/produto/[id]`.
 - Use Server Components by default. Add `'use client'` only for interactivity or browser APIs, on the smallest component possible.
 - Tailwind 4 is configured in CSS (`@theme` in `src/app/globals.css`). There is no `tailwind.config.js`; do not create one.
-- Success messages use `toast.success` from `react-toastify`. The only container is `components/toaster`, in the root layout; its colors come from the theme tokens, in `globals.css`, so do not set the `theme` prop. Errors and validation stay inline, next to what caused them.
+- Success messages use `toast.success` from `react-toastify`. The only container is `components/toaster`, in the root layout; its colors come from the theme tokens, in `globals.css`, so do not set the `theme` prop. Errors and validation stay inline, next to what caused them, and so do messages with an action, such as "Desfazer".
 - Commits follow Conventional Commits with a scope: `feat(site): ...`.
 
 ## API integration
@@ -54,6 +54,7 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - Errors have the shape `{ status: 'error', message, details? }`, with `message` in Portuguese.
 - Creation returns a success message, not the created entity. `PUT` and `DELETE` return 204 with no body.
 - `GET /products` requires `skip` and `limit` and returns `{ data, total }`, newest first; there is no sorting parameter. Optional filters, combinable: `categoryId`, `size` (only with stock available), `minPrice` and `maxPrice` (cents, both inclusive) and `name` (part of the name, case- and accent-insensitive). The API answers 400 to a `name` with only combining accents or with a null character; `listProducts` returns an empty list for these without calling it. Other lists return plain arrays.
+- Categories: the API documents no check for repeated names (the site does it), does not return product counts (`countProducts` reads `total`) and refuses to delete a category with products with a plain 400.
 - `price` is an integer in cents. Stock is per size: `P`, `M`, `G`, `GG`.
 - Products do not include images: fetch `/products/:productId/images`. Files are served at `/uploads/{storageKey}`, outside `/api`.
 
@@ -66,6 +67,7 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 - Server Components cannot write cookies while rendering, so never refresh tokens there.
 - The login response and the JWT do not include the user's role. A user can be a customer, an employee, or both. `findEmployee` in `src/services/employees.ts` is the only way to know: the API answers 404 when the user is not an employee. Do not use the `GET /users/employees` list, which does not exist in production.
 - Every admin page and Server Action must call `requireEmployee` (`src/utils/employee-access.ts`) first; a layout check is not enough, since layouts do not re-render on every navigation. It sends visitors and customers to `/admin/login`. If the API cannot confirm, it throws, and `src/app/admin/error.tsx` offers a retry.
+- In a Server Action, `requireEmployee` still redirects to the login, but turn an API failure into a result, so the form keeps what was typed. See `runAsEmployee` in `src/containers/admin-categories/actions.ts`. After a change, `revalidatePath('/', 'layout')` also drops the store pages kept by the browser; do not call it after an API failure.
 - The employee login only saves the session after confirming the role; otherwise it revokes the new tokens and keeps the previous session.
 - The API enforces permissions. Hiding admin UI is not access control, and Server Actions must handle 401 and 403.
 
