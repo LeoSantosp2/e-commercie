@@ -8,6 +8,10 @@ const SIZES = {
     tag: '[--cut:64px] gap-6 px-[clamp(24px,3vw,44px)] pb-9',
     hole: 'size-8',
   },
+  xl: {
+    tag: '[--cut:64px] gap-6 px-[clamp(24px,3.3vw,48px)] pb-9',
+    hole: 'size-8',
+  },
 };
 
 interface HangingTagProps {
