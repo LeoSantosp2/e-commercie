@@ -112,30 +112,33 @@ describe('without search or sorting', () => {
   });
 });
 
-describe('with search or sorting', () => {
-  const PRODUCTS = [
-    buildProduct({ name: 'Calça jeans', price: 12990 }),
-    buildProduct({ name: 'Camiseta', price: 9900 }),
-    buildProduct({ name: 'CALÇA de linho', price: 100000 }),
-  ];
+describe('with search', () => {
+  it('should let the API search, filter and paginate', async () => {
+    mockCatalog(buildProducts(30));
 
-  it('should ignore accents and case, and filter by size in the API', async () => {
-    mockCatalog(PRODUCTS);
-
-    const page = await getPage({ q: 'calca', tamanho: 'M' });
-
-    expect(page.names).toEqual(['Calça jeans', 'CALÇA de linho']);
-    expect(page.total).toBe(2);
-    // A busca da API diferencia acentos: o nome não pode ir para ela
-    expect(listAllProducts).toHaveBeenCalledExactlyOnceWith({
-      categoryId: CATEGORY_ID,
-      size: 'M',
+    const page = await getPage({
+      q: ' Calça ',
+      tamanho: 'M',
+      preco: '100-a-200',
+      pagina: '2',
     });
-    expect(listProducts).not.toHaveBeenCalled();
+
+    expect(page).toMatchObject({ total: 30, page: 2, pageCount: 3 });
+    expect(page.names[0]).toBe('Peça 13');
+    expect(listProducts).toHaveBeenCalledExactlyOnceWith({
+      categoryId: CATEGORY_ID,
+      name: 'Calça',
+      size: 'M',
+      minPrice: 10000,
+      maxPrice: 19999,
+      skip: 12,
+      limit: 12,
+    });
+    expect(listAllProducts).not.toHaveBeenCalled();
   });
 
   it('should be empty when no name matches', async () => {
-    mockCatalog(PRODUCTS);
+    mockCatalog([]);
 
     await expect(getPage({ q: 'vestido' })).resolves.toEqual({
       names: [],
@@ -143,6 +146,49 @@ describe('with search or sorting', () => {
       page: 1,
       pageCount: 1,
     });
+  });
+
+  it('should keep the search when going back to the last page', async () => {
+    mockCatalog(buildProducts(14));
+
+    const page = await getPage({ q: 'peca', pagina: '99' });
+
+    expect(page.page).toBe(2);
+    expect(page.names).toHaveLength(2);
+    expect(listProducts).toHaveBeenLastCalledWith({
+      categoryId: CATEGORY_ID,
+      name: 'peca',
+      skip: 12,
+      limit: 12,
+    });
+  });
+});
+
+describe('with sorting', () => {
+  const PRODUCTS = [
+    buildProduct({ name: 'Calça jeans', price: 12990 }),
+    buildProduct({ name: 'Camiseta', price: 9900 }),
+    buildProduct({ name: 'CALÇA de linho', price: 100000 }),
+  ];
+
+  it('should fetch only what matches the search and the filters', async () => {
+    mockCatalog(PRODUCTS);
+
+    const page = await getPage({
+      q: 'calca',
+      tamanho: 'M',
+      preco: 'acima-de-200',
+      ordem: 'maior-preco',
+    });
+
+    expect(page.total).toBe(3);
+    expect(listAllProducts).toHaveBeenCalledExactlyOnceWith({
+      categoryId: CATEGORY_ID,
+      name: 'calca',
+      size: 'M',
+      minPrice: 20000,
+    });
+    expect(listProducts).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -171,7 +217,7 @@ describe('with search or sorting', () => {
   it('should show the last page when the requested one does not exist', async () => {
     mockCatalog(buildProducts(14));
 
-    const page = await getPage({ q: 'peca', pagina: '99' });
+    const page = await getPage({ ordem: 'menor-preco', pagina: '99' });
 
     expect(page.page).toBe(2);
     expect(page.names).toHaveLength(2);
@@ -180,7 +226,7 @@ describe('with search or sorting', () => {
   it('should fetch images only for the products on the page', async () => {
     mockCatalog(buildProducts(40));
 
-    await getPage({ q: 'peca' });
+    await getPage({ ordem: 'menor-preco' });
 
     expect(vi.mocked(addMainImages).mock.calls[0][0]).toHaveLength(12);
   });

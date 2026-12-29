@@ -44,6 +44,30 @@ describe('listProducts', () => {
       minPrice: '10000',
     });
   });
+
+  it.each(['Calça', '^', '´', '10% off & cia'])(
+    'should send the name %j as it was typed',
+    async (name) => {
+      const { fetchMock } = mockApi(() => jsonResponse({ data: [], total: 0 }));
+
+      await listProducts({ skip: 0, limit: 12, name });
+
+      expect(fetchMock.mock.calls[0][0].searchParams.get('name')).toBe(name);
+    },
+  );
+
+  it.each(['', '   ', '\u0301', ' \u0301\u0302 ', '\0', 'azul\0'])(
+    'should find nothing, without calling the API, for the name %j',
+    async (name) => {
+      const { fetchMock } = mockApi(() => errorResponse(400, 'name inválido'));
+
+      await expect(listProducts({ skip: 0, limit: 12, name })).resolves.toEqual(
+        { data: [], total: 0 },
+      );
+      await expect(listAllProducts({ name })).resolves.toEqual([]);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('listAllProducts', () => {
