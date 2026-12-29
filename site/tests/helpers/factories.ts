@@ -1,0 +1,57 @@
+import type { Category } from '@/types/category';
+import type { ProductImage } from '@/types/image';
+import type { Product } from '@/types/product';
+
+const DATE = '2026-01-01T12:00:00.000Z';
+
+/** UUID previsível: o mesmo número gera sempre o mesmo id. */
+export function uuid(number: number) {
+  return `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+}
+
+export function buildCategory(changes: Partial<Category> = {}): Category {
+  return {
+    id: uuid(900),
+    name: 'Camisetas',
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+export function buildProduct(changes: Partial<Product> = {}): Product {
+  return {
+    id: uuid(1),
+    name: 'Camiseta básica',
+    description: 'Camiseta de algodão com gola redonda',
+    price: 5990,
+    categoryId: uuid(900),
+    stocks: [
+      { size: 'P', quantity: 10 },
+      { size: 'M', quantity: 5 },
+    ],
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+export function buildImage(changes: Partial<ProductImage> = {}): ProductImage {
+  return {
+    id: uuid(700),
+    storageKey: 'foto.webp',
+    position: 0,
+    isPrimary: true,
+    productId: uuid(1),
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+/** `count` produtos, com ids e nomes numerados a partir de 1. */
+export function buildProducts(count: number) {
+  return Array.from({ length: count }, (_, index) =>
+    buildProduct({ id: uuid(index + 1), name: `Peça ${index + 1}` }),
+  );
+}
