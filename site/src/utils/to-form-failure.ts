@@ -2,16 +2,16 @@ import 'server-only';
 
 import { ApiError } from '@/services/api';
 
-import { hasErrors, type FormField, type FormResult } from './form-fields';
+import { hasErrors, type FieldRule, type FormResult } from './form-fields';
 import { logFailure } from './log-failure';
 
 /**
  * Transforma uma falha da API no resultado do formulário. Outros erros são
  * relançados.
  */
-export function toFormFailure<Name extends string>(
+export function toFormFailure(
   error: unknown,
-  fields: FormField<Name>[],
+  fields: Pick<FieldRule<unknown>, 'name' | 'error'>[],
   failure: string,
 ): FormResult {
   if (!(error instanceof ApiError)) throw error;

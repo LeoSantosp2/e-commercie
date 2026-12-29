@@ -1,11 +1,17 @@
-export interface FormField<Name extends string> {
+export interface FieldRule<Values> {
+  name: string;
+  /** Exibida quando o valor é inválido. */
+  error: string;
+  isValid: (values: Values) => boolean;
+}
+
+export interface FormField<Name extends string> extends FieldRule<
+  Record<Name, string>
+> {
   name: Name;
   label: string;
   type: 'text' | 'email' | 'password';
   autoComplete: string;
-  /** Exibida quando o valor é inválido. */
-  error: string;
-  isValid: (values: Record<Name, string>) => boolean;
 }
 
 /** Mensagem de cada campo inválido. */
@@ -50,9 +56,9 @@ export function readFormValues<Name extends string>(
   ) as Record<Name, string>;
 }
 
-export function getFormErrors<Name extends string>(
-  fields: FormField<Name>[],
-  values: Record<Name, string>,
+export function getFormErrors<Values>(
+  fields: FieldRule<Values>[],
+  values: Values,
 ): FormErrors {
   return Object.fromEntries(
     fields

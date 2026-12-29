@@ -5,12 +5,12 @@ import { toast } from 'react-toastify';
 
 import { HangingTag } from '@/components/hanging-tag';
 import type { Category } from '@/types/category';
+import { sendAction } from '@/utils/send-action';
 
 import { addCategory, removeCategory, type DeleteResult } from './actions';
 import { CategoryDetails, formatProductCount } from './category-details';
 import { CategoryForm } from './category-form';
 import type { CategoryWithCount } from './get-categories';
-import { sendAction } from './send-action';
 
 interface Message {
   text: string;

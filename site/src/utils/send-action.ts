@@ -1,6 +1,6 @@
 import { unstable_rethrow } from 'next/navigation';
 
-import { REQUEST_ERROR } from '@/utils/form-fields';
+import { REQUEST_ERROR } from './form-fields';
 
 /** Sem resposta do servidor do site, resolve para uma falha. */
 export async function sendAction<T>(request: Promise<T>) {

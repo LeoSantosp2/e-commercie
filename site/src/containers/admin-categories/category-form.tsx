@@ -3,10 +3,10 @@
 import { useId, useRef, useState, useTransition } from 'react';
 
 import type { Category } from '@/types/category';
+import { sendAction } from '@/utils/send-action';
 
 import { addCategory, renameCategory } from './actions';
 import { getNameError, NAME_FIELD } from './category-name';
-import { sendAction } from './send-action';
 
 interface CategoryFormProps {
   /** A categoria a renomear. Sem ela, o formulário cadastra uma nova. */
