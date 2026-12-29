@@ -1,6 +1,6 @@
-import { EMAIL_FIELD, type FormField } from '@/utils/form-fields';
+import { EMAIL_FIELD, type FormField } from './form-fields';
 
-/** Na ordem da tela. */
+/** Login de clientes e de funcionários, na ordem da tela. */
 export const LOGIN_FIELDS: FormField<'email' | 'password'>[] = [
   EMAIL_FIELD,
   {

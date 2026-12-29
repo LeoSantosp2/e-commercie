@@ -8,6 +8,8 @@ interface AccountLayoutProps {
   title: string;
   /** Classes com a altura mínima. */
   className: string;
+  /** Posição da cor da parede em `getWallColors`. */
+  wallIndex?: number;
   children: React.ReactNode;
 }
 
@@ -15,12 +17,13 @@ interface AccountLayoutProps {
 export function AccountLayout({
   title,
   className,
+  wallIndex = 1,
   children,
 }: AccountLayoutProps) {
   return (
     <div className={`flex flex-col ${className}`}>
       <Header isMinimal />
-      <main className={`flex flex-1 flex-col ${getWallColors(1)}`}>
+      <main className={`flex flex-1 flex-col ${getWallColors(wallIndex)}`}>
         <div className="mt-7 h-2.5 bg-(--rail)" />
         <div className="flex flex-1 justify-center">
           <WallSide

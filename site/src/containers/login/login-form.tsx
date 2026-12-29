@@ -3,9 +3,9 @@
 import { useRouter } from 'next/navigation';
 
 import { AccountForm } from '@/components/account-form';
+import { LOGIN_FIELDS } from '@/utils/login-fields';
 
 import { loginCustomer } from './actions';
-import { LOGIN_FIELDS } from './login-fields';
 
 export function LoginForm() {
   const router = useRouter();

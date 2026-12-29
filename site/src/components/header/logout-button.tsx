@@ -4,10 +4,18 @@ import { useActionState } from 'react';
 
 import { logoutCustomer } from './actions';
 
-export function LogoutButton({ className }: { className: string }) {
+interface LogoutButtonProps {
+  className: string;
+  action?: () => Promise<void>;
+}
+
+export function LogoutButton({
+  className,
+  action = logoutCustomer,
+}: LogoutButtonProps) {
   const [, formAction, isPending] = useActionState(async () => {
     // Sem resposta do site, o botão continua ali para tentar de novo
-    await logoutCustomer().catch(() => undefined);
+    await action().catch(() => undefined);
   }, undefined);
 
   return (

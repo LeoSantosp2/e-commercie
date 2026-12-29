@@ -7,10 +7,9 @@ import {
   readFormValues,
   type FormResult,
 } from '@/utils/form-fields';
+import { LOGIN_FIELDS } from '@/utils/login-fields';
 import { endSession, saveSession } from '@/utils/session';
 import { toFormFailure } from '@/utils/to-form-failure';
-
-import { LOGIN_FIELDS } from './login-fields';
 
 /**
  * Entra na conta e guarda os tokens em cookies. Eles não fazem parte do
