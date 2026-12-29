@@ -1,0 +1,190 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+  addMainImages,
+  getMainImage,
+  getProduct,
+  listAllProducts,
+  listProductImages,
+  listProducts,
+} from '@/services/products';
+
+import { errorResponse, jsonResponse, mockApi } from '../helpers/api';
+import {
+  buildImage,
+  buildProduct,
+  buildProducts,
+  uuid,
+} from '../helpers/factories';
+
+describe('listProducts', () => {
+  it('should send the pagination and only the filters in use', async () => {
+    const list = { data: [buildProduct()], total: 1 };
+    const { fetchMock } = mockApi(() => jsonResponse(list));
+
+    await expect(
+      listProducts({
+        skip: 0,
+        limit: 12,
+        categoryId: uuid(900),
+        size: 'GG',
+        minPrice: 10000,
+        maxPrice: undefined,
+      }),
+    ).resolves.toEqual(list);
+
+    const url = fetchMock.mock.calls[0][0];
+    expect(url.pathname).toBe('/api/products');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      skip: '0',
+      limit: '12',
+      categoryId: uuid(900),
+      size: 'GG',
+      minPrice: '10000',
+    });
+  });
+});
+
+describe('listAllProducts', () => {
+  /** Pagina como a API, com `total` produtos cadastrados. */
+  function mockCatalog(total: number) {
+    const products = buildProducts(total);
+
+    return mockApi(({ searchParams }) => {
+      const skip = Number(searchParams.get('skip'));
+      const limit = Number(searchParams.get('limit'));
+
+      return jsonResponse({ data: products.slice(skip, skip + limit), total });
+    });
+  }
+
+  it('should fetch every batch and keep the API order', async () => {
+    const { fetchMock } = mockCatalog(201);
+
+    const products = await listAllProducts({ categoryId: uuid(900) });
+
+    expect(products.map(({ id }) => id)).toEqual(
+      buildProducts(201).map(({ id }) => id),
+    );
+    const queries = fetchMock.mock.calls.map(([{ searchParams }]) =>
+      Object.fromEntries(searchParams),
+    );
+    expect(queries).toEqual(
+      ['0', '100', '200'].map((skip) => ({
+        categoryId: uuid(900),
+        skip,
+        limit: '100',
+      })),
+    );
+  });
+
+  it.each([0, 1, 100])(
+    'should make a single call for %i products',
+    async (total) => {
+      const { fetchMock } = mockCatalog(total);
+
+      await expect(listAllProducts({})).resolves.toHaveLength(total);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('should reject when one of the batches fails', async () => {
+    mockApi(({ searchParams }) =>
+      searchParams.get('skip') === '0'
+        ? jsonResponse({ data: buildProducts(100), total: 150 })
+        : errorResponse(500, 'Erro interno do servidor'),
+    );
+
+    await expect(listAllProducts({})).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe('getProduct', () => {
+  it('should fetch the product by id', async () => {
+    const product = buildProduct();
+    const { getPaths } = mockApi(() => jsonResponse(product));
+
+    await expect(getProduct(product.id)).resolves.toEqual(product);
+    expect(getPaths()).toEqual([`/api/products/${product.id}`]);
+  });
+
+  it('should escape the id, so that it cannot reach another route', async () => {
+    const { getPaths } = mockApi(() =>
+      errorResponse(404, 'Produto não encontrado'),
+    );
+
+    await expect(getProduct('a/b')).rejects.toMatchObject({ status: 404 });
+    expect(getPaths()).toEqual(['/api/products/a%2Fb']);
+  });
+});
+
+describe('listProductImages', () => {
+  it('should fetch the images of the product, escaping the id', async () => {
+    const images = [buildImage()];
+    const { getPaths } = mockApi(() => jsonResponse(images));
+
+    await expect(listProductImages('a/b')).resolves.toEqual(images);
+    expect(getPaths()).toEqual(['/api/products/a%2Fb/images']);
+  });
+});
+
+describe('getMainImage', () => {
+  const first = buildImage({ id: uuid(701), isPrimary: false });
+  const primary = buildImage({ id: uuid(702), position: 1 });
+
+  it('should prefer the primary image over the first one', async () => {
+    mockApi(() => jsonResponse([first, primary]));
+
+    await expect(getMainImage(uuid(1))).resolves.toEqual(primary);
+  });
+
+  it('should use the first image when none is primary', async () => {
+    mockApi(() => jsonResponse([first, { ...primary, isPrimary: false }]));
+
+    await expect(getMainImage(uuid(1))).resolves.toEqual(first);
+  });
+
+  it('should be undefined when the product has no image', async () => {
+    mockApi(() => jsonResponse([]));
+
+    await expect(getMainImage(uuid(1))).resolves.toBeUndefined();
+  });
+
+  it('should be undefined when the API fails', async () => {
+    mockApi(() => errorResponse(500, 'Erro interno do servidor'));
+
+    await expect(getMainImage(uuid(1))).resolves.toBeUndefined();
+  });
+
+  it('should not hide errors that did not come from the API', async () => {
+    mockApi(() => jsonResponse([]));
+    vi.stubEnv('API_URL', '');
+
+    await expect(getMainImage(uuid(1))).rejects.toThrow('API_URL is not set');
+  });
+});
+
+describe('addMainImages', () => {
+  it('should keep the order and tolerate a missing image', async () => {
+    const products = buildProducts(3);
+    mockApi(({ pathname }) => {
+      const productId = pathname.split('/')[3];
+
+      return productId === uuid(2)
+        ? errorResponse(500, 'Erro interno do servidor')
+        : jsonResponse([
+            buildImage({ productId, storageKey: `${productId}.webp` }),
+          ]);
+    });
+
+    const items = await addMainImages(products);
+
+    expect(items.map(({ product }) => product)).toEqual(products);
+    expect(items.map(({ image }) => image?.storageKey)).toEqual([
+      `${uuid(1)}.webp`,
+      undefined,
+      `${uuid(3)}.webp`,
+    ]);
+  });
+});
