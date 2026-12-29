@@ -102,7 +102,7 @@ const productListQuerySchema = z.object({
   }),
   name: z.string().min(1).optional().openapi({
     description:
-      'Busca por parte do nome, sem diferenciar maiúsculas de minúsculas. Os acentos são considerados',
+      'Busca por parte do nome, sem diferenciar maiúsculas de minúsculas nem acentos',
   }),
 });
 
