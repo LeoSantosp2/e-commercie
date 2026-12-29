@@ -33,7 +33,12 @@ export const loadEmployee = cache(async () => {
 
   const accessToken = await getAccessToken();
   // O proxy não conseguiu renovar a sessão, que ainda pode ser válida
-  if (!accessToken) throw new ApiError(503, 'Sessão não renovada');
+  if (!accessToken) {
+    throw new ApiError(
+      503,
+      'Não foi possível confirmar sua sessão. Tente novamente mais tarde.',
+    );
+  }
 
   const id = readUserId(accessToken);
   if (!id) return null;

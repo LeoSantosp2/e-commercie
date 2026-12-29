@@ -3,12 +3,14 @@ import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 import { logoutEmployee } from './actions';
+import { AdminMenu } from './admin-menu';
 
 export function AdminHeader() {
   return (
-    <header className="px-gutter flex flex-wrap items-center justify-between gap-x-1 gap-y-2 py-5">
+    <header className="px-gutter flex flex-wrap items-center gap-x-[clamp(16px,3vw,44px)] gap-y-2 py-5">
       <Logo />
-      <div className="flex items-center gap-1">
+      <AdminMenu />
+      <div className="ml-auto flex items-center gap-1">
         <ThemeToggle />
         <LogoutButton
           action={logoutEmployee}
