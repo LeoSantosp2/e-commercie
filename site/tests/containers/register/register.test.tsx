@@ -1,16 +1,18 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import RegisterPage, { metadata } from '@/app/cadastro/page';
 import { registerCustomer } from '@/containers/register/actions';
 
+import { getToastTexts, renderWithToaster } from '../../helpers/toast';
+
 vi.mock('@/containers/register/actions');
 
 // O comportamento comum do formulário está em account-form.test.tsx
 describe('sign-up page', () => {
   beforeEach(() => {
-    render(<RegisterPage />);
+    renderWithToaster(<RegisterPage />);
   });
 
   it('should have a title and lead to login and password recovery', () => {
@@ -51,10 +53,11 @@ describe('sign-up page', () => {
     await userEvent.keyboard('{Tab}{Tab}senha1234{Enter}');
 
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
+      expect(getToastTexts()).toEqual([
         'Conta criada. Agora é só entrar com seu email e senha.',
-      ),
+      ]),
     );
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
     const data = vi.mocked(registerCustomer).mock.calls[0][0] as FormData;
     expect(Object.fromEntries(data)).toEqual({
       name: 'Maria Silva',

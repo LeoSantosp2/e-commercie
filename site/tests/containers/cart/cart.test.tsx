@@ -15,6 +15,11 @@ import { blockStorage, getStoredCart, storeCart } from '../../helpers/cart';
 import { createDeferred } from '../../helpers/deferred';
 import { uuid } from '../../helpers/factories';
 import { getDecorativePaths } from '../../helpers/image';
+import {
+  getToasts,
+  getToastTexts,
+  renderWithToaster,
+} from '../../helpers/toast';
 
 vi.mock('@/containers/cart/actions');
 vi.mock('next/navigation', () => ({ useRouter: () => ({}) }));
@@ -51,7 +56,7 @@ function setShirtStock(quantity: number) {
 
 async function openCart(items: unknown) {
   storeCart(items);
-  const view = render(<CartContainer />);
+  const view = renderWithToaster(<CartContainer />);
   await screen.findByRole('region', { name: 'Peças' });
   return view;
 }
@@ -279,6 +284,7 @@ describe('remove and undo', () => {
     expect(
       screen.getByText(`${SHIRT_LABEL}, saiu do carrinho.`),
     ).toBeInTheDocument();
+    expect(getToasts()).toEqual([]);
     expect(getRows()).toHaveLength(1);
     expect(getRows()[0]).toHaveTextContent('Calça jeans');
     expect(getRows()[0]).toHaveFocus();
@@ -303,9 +309,11 @@ describe('remove and undo', () => {
     expect(getStoredCart()).toEqual([SHIRT, PANTS]);
     expect(getRows()[0]).toHaveTextContent('Camiseta básica');
     expect(getRows()[0]).toHaveFocus();
-    expect(
-      screen.getByText(`${SHIRT_LABEL}, voltou para o carrinho.`),
-    ).toBeInTheDocument();
+    expect(getToastTexts()).toEqual([
+      `${SHIRT_LABEL}, voltou para o carrinho.`,
+    ]);
+    // A mensagem da remoção e o botão Desfazer saem junto
+    expect(screen.queryByText(/saiu do carrinho/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Desfazer' }),
     ).not.toBeInTheDocument();
@@ -344,6 +352,7 @@ describe('remove and undo', () => {
     await userEvent.click(getButton('Desfazer'));
 
     expect(screen.getByText(SAVE_ERROR)).toBeInTheDocument();
+    expect(getToasts()).toEqual([]);
     expect(getRows()).toHaveLength(1);
     expect(getTitle()).toHaveFocus();
   });

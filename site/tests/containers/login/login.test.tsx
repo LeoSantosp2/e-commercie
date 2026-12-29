@@ -1,11 +1,21 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import LoginPage, { metadata } from '@/app/login/page';
 import { loginCustomer } from '@/containers/login/actions';
 
+import { createDeferred } from '../../helpers/deferred';
+import {
+  getToasts,
+  getToastTexts,
+  renderWithToaster,
+} from '../../helpers/toast';
+
+const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
+
 vi.mock('@/containers/login/actions');
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 const getEmail = () => screen.getByLabelText('Email');
 const getPassword = () => screen.getByLabelText('Senha');
@@ -15,7 +25,7 @@ const submit = () =>
 // O comportamento comum do formulário está em account-form.test.tsx
 describe('login page', () => {
   beforeEach(() => {
-    render(<LoginPage />);
+    renderWithToaster(<LoginPage />);
   });
 
   it('should have a title and lead to sign-up and password recovery', () => {
@@ -51,24 +61,41 @@ describe('login page', () => {
     expect(loginCustomer).toHaveBeenCalledTimes(1);
   });
 
-  it('should confirm the login and lead to the store', async () => {
+  it('should confirm the login and open the store, leaving the form behind', async () => {
     vi.mocked(loginCustomer).mockResolvedValue({ status: 'success' });
     await userEvent.type(getEmail(), 'maria@email.com');
     await userEvent.type(getPassword(), 'senha1234{Enter}');
 
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
+      expect(getToastTexts()).toEqual([
         'Tudo certo, você entrou na sua conta.',
-      ),
+      ]),
     );
-    expect(
-      screen.getByRole('link', { name: 'Ir para a loja' }),
-    ).toHaveAttribute('href', '/');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    // Com push, o botão voltar do navegador retornaria ao formulário
+    expect(router.replace).toHaveBeenCalledExactlyOnceWith('/');
+    expect(router.push).not.toHaveBeenCalled();
     const data = vi.mocked(loginCustomer).mock.calls[0][0] as FormData;
     expect(Object.fromEntries(data)).toEqual({
       email: 'maria@email.com',
       password: 'senha1234',
     });
+  });
+
+  it('should open the store only after the answer, even with later edits', async () => {
+    const { promise, resolve } =
+      createDeferred<Awaited<ReturnType<typeof loginCustomer>>>();
+    vi.mocked(loginCustomer).mockReturnValue(promise);
+    await userEvent.type(getEmail(), 'maria@email.com');
+    await userEvent.type(getPassword(), 'senha1234{Enter}');
+    await userEvent.type(getEmail(), '.br');
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(getToasts()).toEqual([]);
+
+    await act(async () => resolve({ status: 'success' }));
+
+    expect(getToastTexts()).toEqual(['Tudo certo, você entrou na sua conta.']);
+    expect(router.replace).toHaveBeenCalledExactlyOnceWith('/');
   });
 
   it('should keep the values and mark no field for wrong credentials', async () => {
@@ -86,8 +113,7 @@ describe('login page', () => {
     expect(getPassword()).toHaveValue('errada');
     expect(getEmail()).toHaveAttribute('aria-invalid', 'false');
     expect(getPassword()).toHaveAttribute('aria-invalid', 'false');
-    expect(
-      screen.queryByRole('link', { name: 'Ir para a loja' }),
-    ).not.toBeInTheDocument();
+    expect(getToasts()).toEqual([]);
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });

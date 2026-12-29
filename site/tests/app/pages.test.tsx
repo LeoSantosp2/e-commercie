@@ -62,6 +62,15 @@ describe('RootLayout', () => {
     expect(page.head.querySelector('script')?.textContent).toContain('theme');
     expect(page.body.textContent).toBe('Conteúdo');
   });
+
+  it('should have the container of the toasts in every page', () => {
+    const html = renderToStaticMarkup(<RootLayout>Conteúdo</RootLayout>);
+    const page = new DOMParser().parseFromString(html, 'text/html');
+
+    expect(
+      page.body.querySelectorAll('[aria-label="Avisos (Alt+T)"]'),
+    ).toHaveLength(1);
+  });
 });
 
 describe('Home', () => {

@@ -1,5 +1,6 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Suspense, use, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AccountForm } from '@/components/account-form';
@@ -7,6 +8,7 @@ import { REGISTER_FIELDS } from '@/containers/register/register-fields';
 import type { FormResult } from '@/utils/form-fields';
 
 import { createDeferred } from '../helpers/deferred';
+import { getToasts, getToastTexts, renderWithToaster } from '../helpers/toast';
 
 const TAKEN = 'E-mail já cadastrado';
 const EMAIL_ERROR = 'Digite um email completo, como nome@exemplo.com.';
@@ -34,16 +36,21 @@ async function fillForm() {
   await userEvent.type(getConfirm(), 'senha1234');
 }
 
+const renderForm = (onSuccess?: () => void) => (
+  <AccountForm
+    fields={REGISTER_FIELDS}
+    action={action}
+    submitLabel="Enviar"
+    pendingLabel="Enviando..."
+    successMessage="Deu certo."
+    onSuccess={onSuccess}
+  />
+);
+
+let view: ReturnType<typeof renderWithToaster>;
+
 beforeEach(() => {
-  render(
-    <AccountForm
-      fields={REGISTER_FIELDS}
-      action={action}
-      submitLabel="Enviar"
-      pendingLabel="Enviando..."
-      successMessage="Deu certo."
-    />,
-  );
+  view = renderWithToaster(renderForm());
 });
 
 describe('validation', () => {
@@ -104,7 +111,8 @@ describe('submit', () => {
 
     await submit();
 
-    await waitFor(() => expect(getStatus()).toHaveTextContent('Deu certo.'));
+    await waitFor(() => expect(getToastTexts()).toEqual(['Deu certo.']));
+    expect(getStatus()).toBeEmptyDOMElement();
     expect(Object.fromEntries(action.mock.calls[0][0])).toEqual({
       name: 'Maria Silva',
       email: 'maria@email.com',
@@ -114,10 +122,11 @@ describe('submit', () => {
     getFields().forEach((field) => expect(field).toHaveValue(''));
     expect(getPassword()).toHaveAttribute('type', 'password');
 
-    // Um novo preenchimento começa sem erros e sem a mensagem anterior
+    // Um novo preenchimento começa sem erros
     await userEvent.type(getName(), 'J');
-    expect(getStatus()).toBeEmptyDOMElement();
-    expect(getName()).toHaveAttribute('aria-invalid', 'false');
+    getFields().forEach((field) =>
+      expect(field).toHaveAttribute('aria-invalid', 'false'),
+    );
   });
 
   it('should make a single call while waiting, even with Enter', async () => {
@@ -186,6 +195,7 @@ describe('failures', () => {
     await submit();
 
     await waitFor(() => expect(getStatus()).toHaveTextContent(message));
+    expect(getToasts()).toEqual([]);
     expect(getName()).toHaveValue('Maria Silva');
     expect(getEmail()).toHaveValue('maria@email.com');
     expect(getPassword()).toHaveValue('senha1234');
@@ -193,7 +203,8 @@ describe('failures', () => {
 
     action.mockResolvedValueOnce({ status: 'success' });
     await submit();
-    await waitFor(() => expect(getStatus()).toHaveTextContent('Deu certo.'));
+    await waitFor(() => expect(getToastTexts()).toEqual(['Deu certo.']));
+    expect(getStatus()).toBeEmptyDOMElement();
   });
 
   it('should show the connection message when the action is rejected', async () => {
@@ -207,6 +218,7 @@ describe('failures', () => {
         'Não foi possível conectar ao servidor. Tente novamente mais tarde.',
       ),
     );
+    expect(getToasts()).toEqual([]);
     expect(getEmail()).toHaveValue('maria@email.com');
   });
 });
@@ -230,6 +242,7 @@ describe('edits made while waiting', () => {
     expect(getStatus()).toHaveTextContent(
       'Você mudou os dados durante o envio. Envie de novo.',
     );
+    expect(getToasts()).toEqual([]);
     expect(getEmail()).toHaveValue('maria@email.com.br');
     expect(getEmail()).toHaveAttribute('aria-invalid', 'false');
   });
@@ -261,9 +274,10 @@ describe('edits made while waiting', () => {
 
     await respond({ status: 'success' });
 
-    expect(getStatus()).toHaveTextContent(
+    expect(getToastTexts()).toEqual([
       'Deu certo. O que você mudou durante o envio não foi incluído.',
-    );
+    ]);
+    expect(getStatus()).toBeEmptyDOMElement();
     expect(getName()).toHaveValue('Maria Silva Souza');
     expect(getEmail()).toHaveValue('maria@email.com');
   });
@@ -274,8 +288,72 @@ describe('edits made while waiting', () => {
 
     await respond({ status: 'success' });
 
-    expect(getStatus().textContent).toBe('Deu certo.');
+    expect(getToastTexts()).toEqual(['Deu certo.']);
     expect(getName()).toHaveValue('');
+  });
+});
+
+describe('onSuccess', () => {
+  it('should stay busy until the next page is ready', async () => {
+    const { promise, resolve } = createDeferred<string>();
+    const NextPage = () => <h1>{use(promise)}</h1>;
+    function Site() {
+      const [hasLeft, setHasLeft] = useState(false);
+
+      return hasLeft ? <NextPage /> : renderForm(() => setHasLeft(true));
+    }
+    view.rerender(
+      <Suspense fallback="Carregando...">
+        <Site />
+      </Suspense>,
+    );
+    action.mockResolvedValue({ status: 'success' });
+    await fillForm();
+
+    await submit();
+
+    await waitFor(() => expect(getToastTexts()).toEqual(['Deu certo.']));
+    // Os dados continuam visíveis, e um segundo envio não é possível
+    expect(getEmail()).toHaveValue('maria@email.com');
+    await userEvent.click(getButton('Enviando...'));
+    expect(action).toHaveBeenCalledTimes(1);
+
+    await act(async () => resolve('Loja'));
+    expect(screen.getByRole('heading', { name: 'Loja' })).toBeInTheDocument();
+    expect(getToastTexts()).toEqual(['Deu certo.']);
+  });
+
+  it('should leave the page even if a field changed while waiting', async () => {
+    const onSuccess = vi.fn();
+    const { promise, resolve } = createDeferred<FormResult>();
+    action.mockReturnValue(promise);
+    view.rerender(renderForm(onSuccess));
+    await fillForm();
+    await submit();
+    await userEvent.type(getName(), ' Souza');
+    expect(onSuccess).not.toHaveBeenCalled();
+
+    await act(async () => resolve({ status: 'success' }));
+
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+    expect(getToastTexts()).toEqual(['Deu certo.']);
+  });
+
+  it.each<FormResult>([
+    { status: 'failed', message: 'E-mail ou senha inválidos' },
+    { status: 'invalid', errors: { email: TAKEN } },
+  ])('should stay on the page when the result is $status', async (result) => {
+    const onSuccess = vi.fn();
+    action.mockResolvedValue(result);
+    view.rerender(renderForm(onSuccess));
+    await fillForm();
+
+    await submit();
+
+    await waitFor(() => expect(getButton('Enviar')).toBeInTheDocument());
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(getToasts()).toEqual([]);
   });
 });
 
