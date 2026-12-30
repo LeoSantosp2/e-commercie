@@ -7,10 +7,16 @@ interface ProductPhotoProps {
   image?: Pick<ProductImage, 'storageKey'>;
   /** Classes com a largura. */
   className: string;
+  /** Largura exibida, para o navegador baixar a imagem no tamanho certo. */
+  sizes?: string;
 }
 
 /** O nome do produto deve aparecer ao lado: a foto é decorativa. */
-export function ProductPhoto({ image, className }: ProductPhotoProps) {
+export function ProductPhoto({
+  image,
+  className,
+  sizes = '290px',
+}: ProductPhotoProps) {
   return (
     <div className={`relative mx-auto aspect-[200/180] ${className}`}>
       {image ? (
@@ -18,7 +24,7 @@ export function ProductPhoto({ image, className }: ProductPhotoProps) {
           src={`/uploads/${image.storageKey}`}
           alt=""
           fill
-          sizes="290px"
+          sizes={sizes}
           className="object-contain object-top"
         />
       ) : (

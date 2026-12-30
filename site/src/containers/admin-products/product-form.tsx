@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { flushSync } from 'react-dom';
 import { toast } from 'react-toastify';
@@ -12,6 +13,7 @@ import { sendAction } from '@/utils/send-action';
 import { SIZES } from '@/utils/sizes';
 
 import { addProduct } from './actions';
+import { LIST_PATH } from './list-params';
 import {
   EMPTY_PRODUCT,
   PRICE_DIGITS,
@@ -43,6 +45,7 @@ export function ProductForm({ categories }: { categories: Category[] }) {
   const [refusals, setRefusals] = useState<FormErrors>({});
   const [failure, setFailure] = useState<string>();
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
 
   const invalid = getFormErrors(PRODUCT_FIELDS, values);
@@ -126,6 +129,12 @@ export function ProductForm({ categories }: { categories: Category[] }) {
         setValues(EMPTY_PRODUCT);
         setWasSubmitted(false);
         focusField('name');
+        // O produto novo aparece no início da lista, sem busca. Durante o envio,
+        // outra página pode ter sido aberta
+        const { pathname, search } = window.location;
+        if (pathname === LIST_PATH && search) {
+          router.push(LIST_PATH, { scroll: false });
+        }
         toast.success(`${values.name.trim()} foi cadastrado.`);
       });
     });

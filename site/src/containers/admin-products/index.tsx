@@ -6,14 +6,19 @@ import { getWallColors } from '@/utils/wall-colors';
 
 import { ProductForm } from './product-form';
 
-export async function AdminProductsContainer() {
+/** O cadastro e, abaixo dele, a lista de produtos em `children`. */
+export async function AdminProductsContainer({
+  children,
+}: {
+  children?: React.ReactNode;
+}) {
   // Se falhar, `app/admin/error.tsx` permite tentar de novo
   const categories = await listCategories();
 
   return (
     <div className="flex min-h-dvh flex-col">
       <AdminHeader />
-      <main className="px-gutter flex-1 pt-3 pb-14">
+      <main className="px-gutter flex flex-1 flex-col gap-8 pt-3 pb-14">
         <section
           className={`rounded-3xl p-[clamp(20px,2.5vw,36px)] ${getWallColors(2)}`}
         >
@@ -23,6 +28,7 @@ export async function AdminProductsContainer() {
             <NoCategories />
           )}
         </section>
+        {children}
       </main>
     </div>
   );
