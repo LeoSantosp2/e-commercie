@@ -1,4 +1,5 @@
 import type { Size } from '@/types/product';
+import { readPage, readText, type SearchParams } from '@/utils/search-params';
 import { SIZES } from '@/utils/sizes';
 
 interface PriceRange {
@@ -38,28 +39,16 @@ export interface Filters {
   page: number;
 }
 
-export type SearchParams = Record<string, string | string[] | undefined>;
-
-const MAX_PAGE = 1_000_000;
-
 /** Valores inválidos na URL são ignorados. */
 export function parseFilters(searchParams: SearchParams): Filters {
-  const read = (name: string) => {
-    const value = searchParams[name];
-
-    return typeof value === 'string' ? value.trim() : '';
-  };
-
   const readOption = <T extends string>(name: string, options: T[]) => {
-    const value = read(name);
+    const value = readText(searchParams, name);
 
     return options.find((option) => option === value) ?? '';
   };
 
-  const page = read('pagina');
-
   return {
-    query: read('q'),
+    query: readText(searchParams, 'q'),
     size: readOption('tamanho', SIZES),
     price: readOption(
       'preco',
@@ -69,9 +58,7 @@ export function parseFilters(searchParams: SearchParams): Filters {
       'ordem',
       SORT_OPTIONS.map(({ value }) => value),
     ),
-    page: /^\d+$/.test(page)
-      ? Math.min(Math.max(Number(page), 1), MAX_PAGE)
-      : 1,
+    page: readPage(searchParams),
   };
 }
 

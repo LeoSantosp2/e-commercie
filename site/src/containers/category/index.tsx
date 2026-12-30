@@ -5,17 +5,13 @@ import { Header } from '@/components/header';
 import { LoadError } from '@/components/load-error';
 import { loadCategories } from '@/utils/load-categories';
 import { loadOrNull } from '@/utils/load-or-null';
+import type { SearchParams } from '@/utils/search-params';
 import { getWallColors } from '@/utils/wall-colors';
 
 import { CategoryLayout } from './category-layout';
 import { CategoryTabs } from './category-tabs';
 import { FilterTag } from './filter-tag';
-import {
-  buildHref,
-  parseFilters,
-  SORT_OPTIONS,
-  type SearchParams,
-} from './filters';
+import { buildHref, parseFilters, SORT_OPTIONS } from './filters';
 import { getProducts } from './get-products';
 import { ProductCount, Products } from './products';
 import { SearchForm } from './search-form';
