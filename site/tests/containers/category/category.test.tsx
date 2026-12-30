@@ -6,16 +6,14 @@ import { CategoryContainer } from '@/containers/category';
 import { CategoryLayout } from '@/containers/category/category-layout';
 import { FilterTag } from '@/containers/category/filter-tag';
 import type { Filters } from '@/containers/category/filters';
-import {
-  getProducts,
-  type ProductsPage,
-} from '@/containers/category/get-products';
+import { getProducts } from '@/containers/category/get-products';
 import { Pagination } from '@/containers/category/pagination';
 import { ProductCount, Products } from '@/containers/category/products';
 import { SearchForm } from '@/containers/category/search-form';
 import { SortSelect } from '@/containers/category/sort-select';
 import { ApiError } from '@/services/api';
 import { listCategories } from '@/services/categories';
+import type { ProductsPage } from '@/utils/products-page';
 
 import { buildCategory, buildProducts, uuid } from '../../helpers/factories';
 
