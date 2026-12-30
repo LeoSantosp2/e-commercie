@@ -15,6 +15,12 @@ import {
   renderWithToaster,
 } from '../../helpers/toast';
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => router,
+}));
 vi.mock('@/containers/admin-products/actions');
 
 const PANTS = buildCategory({ id: uuid(901), name: 'Calças' });
@@ -83,6 +89,7 @@ function expectFilled({ categoryId = SHIRTS.id } = {}) {
 }
 
 beforeEach(() => {
+  history.replaceState(null, '', '/admin/produtos');
   vi.mocked(addProduct).mockResolvedValue({ status: 'success' });
   renderWithToaster(<Screen />);
 });
@@ -337,6 +344,69 @@ describe('sending', () => {
       ...FILLED,
       categoryId: PANTS.id,
     });
+  });
+});
+
+describe('list below the form', () => {
+  // O produto novo é o primeiro da lista, mas só na página 1 e sem busca
+  it.each(['?q=azul', '?pagina=2', '?q=azul&pagina=2'])(
+    'should go back to the start of the list from %s',
+    async (search) => {
+      history.replaceState(null, '', `/admin/produtos${search}`);
+      await fill();
+
+      await submit();
+
+      await waitFor(() => expect(getToasts()).toHaveLength(1));
+      expect(router.push).toHaveBeenCalledExactlyOnceWith('/admin/produtos', {
+        scroll: false,
+      });
+      expect(getName()).toHaveFocus();
+    },
+  );
+
+  it.each(['/admin/produtos', '/admin/categorias?q=azul'])(
+    'should not navigate from %s',
+    async (address) => {
+      // Durante o envio, outra página pode ter sido aberta
+      vi.mocked(addProduct).mockImplementation(async () => {
+        history.replaceState(null, '', address);
+        return { status: 'success' };
+      });
+      await fill();
+
+      await submit();
+
+      await waitFor(() => expect(getToasts()).toHaveLength(1));
+      expect(router.push).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each<[SaveResult, () => HTMLElement, string]>([
+    [
+      { status: 'failed', message: 'Fora do ar' },
+      () => getFailure(),
+      'Fora do ar',
+    ],
+    [
+      { status: 'invalid', errors: { price: PRICE_ERROR } },
+      () => getForm(),
+      PRICE_ERROR,
+    ],
+    [
+      { status: 'not-found' },
+      () => getForm(),
+      'Essa categoria não existe mais. Escolha outra.',
+    ],
+  ])('should keep the search after %j', async (result, getPlace, message) => {
+    history.replaceState(null, '', '/admin/produtos?q=azul');
+    vi.mocked(addProduct).mockResolvedValue(result);
+    await fill();
+
+    await submit();
+
+    await waitFor(() => expect(getPlace()).toHaveTextContent(message));
+    expect(router.push).not.toHaveBeenCalled();
   });
 });
 

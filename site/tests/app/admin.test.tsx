@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,18 +7,21 @@ import AdminLayout, { metadata as layoutMetadata } from '@/app/admin/layout';
 import AdminLoginPage, {
   metadata as loginMetadata,
 } from '@/app/admin/login/page';
+import AdminProductsError from '@/app/admin/produtos/error';
+import AdminProductsLayout from '@/app/admin/produtos/layout';
 import AdminProductsPage, {
   metadata as productsMetadata,
 } from '@/app/admin/produtos/page';
 import { ApiError } from '@/services/api';
 import { listCategories } from '@/services/categories';
 import { findEmployee } from '@/services/employees';
+import { getProductsPage } from '@/utils/products-page';
 
 import { buildAccessToken } from '../helpers/access-token';
 import { buildCategory, buildEmployee, uuid } from '../helpers/factories';
 import { openSession, resetSessions } from '../helpers/session';
 
-const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+const router = vi.hoisted(() => ({ refresh: vi.fn(), replace: vi.fn() }));
 
 vi.mock('next/headers', async () => {
   const helpers = await import('../helpers/session');
@@ -34,6 +37,12 @@ vi.mock('@/services/categories');
 vi.mock('@/services/employees');
 vi.mock('@/components/admin-header/actions');
 vi.mock('@/containers/admin-products/actions');
+// Assíncronos, não renderizam aqui: estão em product-table.test.tsx
+vi.mock('@/containers/admin-products/product-table', () => ({
+  ProductSummary: () => null,
+  ProductTable: () => 'Tabela',
+}));
+vi.mock('@/utils/products-page');
 
 // O acesso a cada página está em admin-access.test.ts
 beforeEach(() => {
@@ -83,22 +92,73 @@ describe('AdminLoginPage', () => {
   });
 });
 
-describe('AdminProductsPage', () => {
-  it('should open for an employee, with the logout button', async () => {
+describe('/admin/produtos', () => {
+  beforeEach(() => {
     openUserSession();
     vi.mocked(findEmployee).mockResolvedValue(buildEmployee());
-
     vi.mocked(listCategories).mockResolvedValue([buildCategory()]);
+    vi.mocked(getProductsPage).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageCount: 1,
+    });
+  });
 
-    // O Vitest não renderiza o contêiner assíncrono: a página o devolve pronto
-    const { type: Container } = await AdminProductsPage();
-    render(await Container());
+  it('should have only the list on the page, with the search of the URL', async () => {
+    render(
+      await AdminProductsPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({ q: 'azul' }),
+      }),
+    );
 
     expect(productsMetadata.title).toBe('Produtos');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Novo produto' }),
+      screen.getByRole('heading', { level: 2, name: 'Produtos' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('azul');
+    expect(screen.getByText('Tabela')).toBeInTheDocument();
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
+  it('should have the form, the logout button and the page on the layout', async () => {
+    // O Vitest não renderiza o contêiner assíncrono, que o layout devolve
+    const { type: Container, props } = await AdminProductsLayout({
+      children: 'Página',
+    });
+    render(await Container(props));
+
+    expect(
+      screen.getByRole('form', { name: 'Novo produto' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled();
+    expect(screen.getByText('Página')).toBeInTheDocument();
+  });
+});
+
+describe('AdminProductsError', () => {
+  it('should show the notice in place of the list, and retry only it', async () => {
+    const reset = vi.fn();
+    render(<AdminProductsError reset={reset} />);
+
+    const list = within(screen.getByRole('region', { name: 'Produtos' }));
+    expect(
+      list.getByText(
+        'Não foi possível carregar os produtos agora. Tente novamente em instantes.',
+      ),
+    ).toBeInTheDocument();
+    // O layout continua na tela: aqui, ele apareceria duas vezes
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+
+    await userEvent.click(
+      list.getByRole('button', { name: 'Tentar novamente' }),
+    );
+
+    expect(router.replace).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenCalledTimes(1);
+    // Buscaria também o layout, e o que foi digitado poderia se perder
+    expect(router.refresh).not.toHaveBeenCalled();
   });
 });
 
@@ -116,6 +176,7 @@ describe('AdminError', () => {
     );
 
     expect(router.refresh).toHaveBeenCalledTimes(1);
+    expect(router.replace).not.toHaveBeenCalled();
     expect(reset).toHaveBeenCalledTimes(1);
   });
 });

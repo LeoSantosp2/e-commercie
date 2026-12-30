@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminCategoriesContainer } from '@/containers/admin-categories';
+import { AdminProductsContainer } from '@/containers/admin-products';
+import { ProductListContainer } from '@/containers/admin-products/product-list';
 
 import { errorResponse, jsonResponse, mockApi } from '../helpers/api';
 import { buildAccessToken } from '../helpers/access-token';
@@ -23,19 +25,26 @@ const ADMIN_PATH = fileURLToPath(
   new URL('../../src/app/admin/', import.meta.url),
 ).replaceAll('\\', '/');
 
-/** Lidas da pasta: uma página nova entra nestes testes sem mudar o arquivo. */
-const PAGES = readdirSync(ADMIN_PATH, { recursive: true, encoding: 'utf8' })
+/**
+ * Lidos da pasta: uma página ou um layout novo entra nestes testes sem mudar o
+ * arquivo. Cada um é aberto sozinho, porque um não protege o outro.
+ */
+const ROUTES = readdirSync(ADMIN_PATH, { recursive: true, encoding: 'utf8' })
   .map((path) => path.replaceAll('\\', '/'))
-  .filter((path) => /(^|\/)page\.[jt]sx?$/.test(path));
-/** A única aberta a quem não é funcionário. */
+  .filter((path) => /(^|\/)(page|layout)\.[jt]sx?$/.test(path));
+/** A única página aberta a quem não é funcionário. */
 const PUBLIC_PAGE = 'login/page.tsx';
+/** Envolve também o login. Por isso, não pode ter conteúdo próprio. */
+const ROOT_LAYOUT = 'layout.tsx';
+const CHILDREN = 'Conteúdo da página';
 
-async function openPage(path: string) {
-  const { default: Page } = await import(
+async function openRoute(path: string) {
+  const { default: Route } = await import(
     /* @vite-ignore */ `${ADMIN_PATH}${path}`
   );
 
-  return Page({
+  return Route({
+    children: CHILDREN,
     params: Promise.resolve({ id: uuid(1) }),
     searchParams: Promise.resolve({}),
   });
@@ -49,48 +58,57 @@ beforeEach(() => {
   resetSessions();
 });
 
-it('should find the pages of the folder', () => {
-  expect(PAGES).toEqual(
-    expect.arrayContaining(['page.tsx', PUBLIC_PAGE, 'produtos/page.tsx']),
+it('should find the pages and the layouts of the folder', () => {
+  expect(ROUTES).toEqual(
+    expect.arrayContaining([
+      'page.tsx',
+      PUBLIC_PAGE,
+      ROOT_LAYOUT,
+      'produtos/page.tsx',
+      'produtos/layout.tsx',
+    ]),
   );
 });
 
-describe.each(PAGES.filter((path) => path !== PUBLIC_PAGE))(
-  'src/app/admin/%s',
-  (path) => {
-    it('should send a visitor to the login, before any API call', async () => {
-      const { fetchMock } = mockApi(() => jsonResponse(buildEmployee()));
+it('should add nothing to the page on the layout open to everyone', async () => {
+  expect(await openRoute(ROOT_LAYOUT)).toBe(CHILDREN);
+});
 
-      await expect(catchRedirect(openPage(path))).resolves.toMatchObject({
-        url: '/admin/login',
-      });
-      expect(fetchMock).not.toHaveBeenCalled();
+describe.each(
+  ROUTES.filter((path) => ![PUBLIC_PAGE, ROOT_LAYOUT].includes(path)),
+)('src/app/admin/%s', (path) => {
+  it('should send a visitor to the login, before any API call', async () => {
+    const { fetchMock } = mockApi(() => jsonResponse(buildEmployee()));
+
+    await expect(catchRedirect(openRoute(path))).resolves.toMatchObject({
+      url: '/admin/login',
     });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
-    it('should send a customer to the login, loading nothing else', async () => {
-      openEmployeeSession();
-      const { getPaths } = mockApi(() =>
-        errorResponse(404, 'Funcionário não encontrado'),
-      );
+  it('should send a customer to the login, loading nothing else', async () => {
+    openEmployeeSession();
+    const { getPaths } = mockApi(() =>
+      errorResponse(404, 'Funcionário não encontrado'),
+    );
 
-      await expect(catchRedirect(openPage(path))).resolves.toMatchObject({
-        url: '/admin/login',
-      });
-      expect(getPaths()).toEqual(ROLE_CHECK);
+    await expect(catchRedirect(openRoute(path))).resolves.toMatchObject({
+      url: '/admin/login',
     });
+    expect(getPaths()).toEqual(ROLE_CHECK);
+  });
 
-    it('should not open when the API cannot confirm the role', async () => {
-      openEmployeeSession();
-      const { getPaths } = mockApi(() => errorResponse(500, 'Fora do ar'));
+  it('should not open when the API cannot confirm the role', async () => {
+    openEmployeeSession();
+    const { getPaths } = mockApi(() => errorResponse(500, 'Fora do ar'));
 
-      await expect(openPage(path)).rejects.toMatchObject({
-        name: 'ApiError',
-        status: 500,
-      });
-      expect(getPaths()).toEqual(ROLE_CHECK);
+    await expect(openRoute(path)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 500,
     });
-  },
-);
+    expect(getPaths()).toEqual(ROLE_CHECK);
+  });
+});
 
 describe('employee', () => {
   beforeEach(() => {
@@ -99,15 +117,25 @@ describe('employee', () => {
   });
 
   it('should open the categories', async () => {
-    await expect(openPage('categorias/page.tsx')).resolves.toMatchObject({
+    await expect(openRoute('categorias/page.tsx')).resolves.toMatchObject({
       type: AdminCategoriesContainer,
+    });
+  });
+
+  it('should open the products, on the layout and on the page', async () => {
+    await expect(openRoute('produtos/layout.tsx')).resolves.toMatchObject({
+      type: AdminProductsContainer,
+      props: { children: CHILDREN },
+    });
+    await expect(openRoute('produtos/page.tsx')).resolves.toMatchObject({
+      type: ProductListContainer,
     });
   });
 
   it.each(['page.tsx', PUBLIC_PAGE])(
     'should go from %s to the products',
     async (path) => {
-      await expect(catchRedirect(openPage(path))).resolves.toMatchObject({
+      await expect(catchRedirect(openRoute(path))).resolves.toMatchObject({
         url: '/admin/produtos',
       });
     },
