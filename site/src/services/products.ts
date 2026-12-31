@@ -82,11 +82,65 @@ export function getProduct(id: string) {
 }
 
 /**
- * Só para funcionários. Falha com 404 se a categoria não existir. A API não
- * informa o id do produto criado.
+ * Só para funcionários. Falha com 404 se a categoria não existir. Resolve para o
+ * id do produto criado.
  */
 export async function createProduct(product: NewProduct, accessToken?: string) {
-  await api('/products', { method: 'POST', body: product, accessToken });
+  const { id } = await api<{ id: string }>('/products', {
+    method: 'POST',
+    body: product,
+    accessToken,
+  });
+
+  return id;
+}
+
+/** Só para funcionários. Falha com 404 se o produto ou a categoria não existir. */
+export function updateProduct(
+  id: string,
+  product: NewProduct,
+  accessToken?: string,
+) {
+  return api<void>(`/products/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: product,
+    accessToken,
+  });
+}
+
+/** Só para funcionários. A API remove também as imagens. */
+export function deleteProduct(id: string, accessToken?: string) {
+  return api<void>(`/products/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    accessToken,
+  });
+}
+
+/**
+ * Só para funcionários. A imagem entra no fim da lista, e a primeira do produto
+ * vira a principal.
+ */
+export async function uploadProductImage(
+  productId: string,
+  file: File,
+  accessToken?: string,
+) {
+  const body = new FormData();
+  body.append('images', file);
+
+  await api(`/products/${encodeURIComponent(productId)}/images`, {
+    method: 'POST',
+    body,
+    accessToken,
+  });
+}
+
+/** Só para funcionários. Se for a principal, a próxima toma o lugar dela. */
+export function deleteImage(id: string, accessToken?: string) {
+  return api<void>(`/images/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    accessToken,
+  });
 }
 
 /** Ordenadas por posição. */
