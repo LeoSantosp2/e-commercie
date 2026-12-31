@@ -51,17 +51,26 @@ const ACTIONS = (
 /** Abertas a todos: entrar, e encerrar a sessão de quem chama. */
 const PUBLIC_ACTIONS = ['loginEmployee', 'logoutEmployee'];
 
+const PRODUCT_INPUT = {
+  name: 'Camiseta básica',
+  description: 'Camiseta de algodão',
+  categoryId: uuid(900),
+  price: '5990',
+  stocks: { P: '10' },
+};
+
+function buildUpload() {
+  const data = new FormData();
+  data.append('image', new File(['x'], 'azul.png', { type: 'image/png' }));
+
+  return data;
+}
+
 /** Argumentos que passariam pela validação, para só o acesso impedir a action. */
 const VALID_ARGS: Record<string, unknown[]> = {
-  addProduct: [
-    {
-      name: 'Camiseta básica',
-      description: 'Camiseta de algodão',
-      categoryId: uuid(900),
-      price: '5990',
-      stocks: { P: '10' },
-    },
-  ],
+  addProduct: [PRODUCT_INPUT],
+  editProduct: [uuid(1), PRODUCT_INPUT],
+  uploadImage: [uuid(1), buildUpload()],
 };
 
 const openUserSession = () =>
@@ -80,6 +89,12 @@ it('should find the actions of the admin', () => {
       'renameCategory',
       'removeCategory',
       'addProduct',
+      'openProduct',
+      'editProduct',
+      'removeProduct',
+      'uploadImage',
+      'removeImage',
+      'refreshProducts',
     ]),
   );
 });

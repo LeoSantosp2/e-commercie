@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { startTransition, useEffect, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addProduct } from '@/containers/admin-products/actions';
+import {
+  addProduct,
+  type AddResult,
+} from '@/containers/admin-products/actions';
 import { ProductForm } from '@/containers/admin-products/product-form';
-import type { SaveResult } from '@/utils/run-as-employee';
 
 import { createDeferred } from '../../helpers/deferred';
 import { buildCategory, uuid } from '../../helpers/factories';
@@ -90,7 +92,7 @@ function expectFilled({ categoryId = SHIRTS.id } = {}) {
 
 beforeEach(() => {
   history.replaceState(null, '', '/admin/produtos');
-  vi.mocked(addProduct).mockResolvedValue({ status: 'success' });
+  vi.mocked(addProduct).mockResolvedValue({ status: 'success', id: uuid(1) });
   renderWithToaster(<Screen />);
 });
 
@@ -215,7 +217,7 @@ describe('sending', () => {
   });
 
   it('should send once and block changes while waiting', async () => {
-    const { promise, resolve } = createDeferred<SaveResult>();
+    const { promise, resolve } = createDeferred<AddResult>();
     vi.mocked(addProduct).mockReturnValue(promise);
     await fill();
     await submit();
@@ -235,7 +237,7 @@ describe('sending', () => {
     expect(addProduct).toHaveBeenCalledTimes(1);
     expectFilled();
 
-    await act(async () => resolve({ status: 'success' }));
+    await act(async () => resolve({ status: 'success', id: uuid(1) }));
 
     await waitFor(() =>
       expect(getSubmit()).toHaveTextContent('Cadastrar produto'),
@@ -246,7 +248,7 @@ describe('sending', () => {
   it.each([
     [
       'the API fails',
-      async (): Promise<SaveResult> => ({
+      async (): Promise<AddResult> => ({
         status: 'failed',
         message: 'Fora do ar',
       }),
@@ -371,7 +373,7 @@ describe('list below the form', () => {
       // Durante o envio, outra página pode ter sido aberta
       vi.mocked(addProduct).mockImplementation(async () => {
         history.replaceState(null, '', address);
-        return { status: 'success' };
+        return { status: 'success', id: uuid(1) };
       });
       await fill();
 
@@ -382,7 +384,7 @@ describe('list below the form', () => {
     },
   );
 
-  it.each<[SaveResult, () => HTMLElement, string]>([
+  it.each<[AddResult, () => HTMLElement, string]>([
     [
       { status: 'failed', message: 'Fora do ar' },
       () => getFailure(),

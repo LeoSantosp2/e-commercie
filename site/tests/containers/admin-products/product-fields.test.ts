@@ -5,11 +5,12 @@ import {
   PRODUCT_FIELDS,
   readProductValues,
   toNewProduct,
+  toProductValues,
   type ProductValues,
 } from '@/containers/admin-products/product-fields';
 import { getFormErrors } from '@/utils/form-fields';
 
-import { uuid } from '../../helpers/factories';
+import { buildProduct, uuid } from '../../helpers/factories';
 
 const VALID: ProductValues = {
   name: 'Camiseta básica',
@@ -65,6 +66,31 @@ describe('PRODUCT_FIELDS', () => {
     ['stocks', { stocks: { ...VALID.stocks, M: 'x' } }],
   ])('should refuse only the %s with %j', (name, changes) => {
     expect(Object.keys(getErrors(changes))).toEqual([name]);
+  });
+});
+
+describe('toProductValues', () => {
+  it('should fill the form, with zero for a size the API leaves out', () => {
+    const product = buildProduct({
+      stocks: [
+        { size: 'GG', quantity: 3 },
+        { size: 'P', quantity: 10 },
+      ],
+    });
+
+    expect(toProductValues(product)).toStrictEqual({
+      name: product.name,
+      description: product.description,
+      categoryId: product.categoryId,
+      price: '5990',
+      stocks: { P: '10', M: '0', G: '0', GG: '3' },
+    });
+  });
+
+  it('should give a sold out product values that can be saved', () => {
+    const values = toProductValues(buildProduct({ stocks: [] }));
+
+    expect(getFormErrors(PRODUCT_FIELDS, values)).toEqual({});
   });
 });
 

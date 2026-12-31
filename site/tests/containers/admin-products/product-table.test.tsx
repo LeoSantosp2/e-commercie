@@ -48,7 +48,7 @@ function buildPage(
 const renderTable = async (page: ProductsPage | null, query = '') =>
   render(await ProductTable({ result: Promise.resolve(page), query }));
 
-/** Categoria, preço e estoque do produto. */
+/** Categoria, preço, estoque e ações do produto. */
 const getCells = (name: string) =>
   within(
     screen.getByRole('row', { name: (text) => text.startsWith(name) }),
@@ -93,6 +93,7 @@ describe('ProductTable', () => {
       'Categoria',
       'Preço',
       'Estoque',
+      'Ações',
     ]);
     const names = screen.getAllByRole('rowheader');
     expect(names.map(({ textContent }) => textContent)).toEqual([
@@ -107,6 +108,17 @@ describe('ProductTable', () => {
     expect(getDecorativePaths(container)).toEqual(['/uploads/azul.webp']);
     // Uma miniatura não baixa a foto grande
     expect(screen.getByRole('presentation')).toHaveAttribute('sizes', '48px');
+  });
+
+  it('should offer to edit and delete each product, by its name', async () => {
+    await renderTable(buildPage(buildProducts(2)));
+
+    const getNames = (name: string) =>
+      within(getCells(name)[3])
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'));
+    expect(getNames('Peça 1')).toEqual(['Editar Peça 1', 'Excluir Peça 1']);
+    expect(getNames('Peça 2')).toEqual(['Editar Peça 2', 'Excluir Peça 2']);
   });
 
   it.each<[string, Stock[], string, string]>([
