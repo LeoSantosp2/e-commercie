@@ -58,11 +58,12 @@ export class ProductController {
   POST = async (req: Request, res: Response) => {
     const body = req.body as ProductData;
 
-    await this.createUseCase.execute(body);
+    const id = await this.createUseCase.execute(body);
 
     return res.status(201).json({
       status: 'success',
       message: 'Produto criado com sucesso',
+      id,
     });
   };
 

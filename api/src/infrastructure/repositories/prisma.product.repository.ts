@@ -62,13 +62,16 @@ export class PrismaProductRepository implements ProductRepository {
   }
 
   async create({ stocks, ...product }: ProductData) {
-    await prisma.product.create({
+    const { id } = await prisma.product.create({
       data: {
         ...product,
         searchName: removeAccents(product.name),
         stocks: { create: stocks },
       },
+      select: { id: true },
     });
+
+    return id;
   }
 
   async update(id: string, { stocks, ...product }: ProductData) {

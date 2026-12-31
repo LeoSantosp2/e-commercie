@@ -198,8 +198,17 @@ registry.registerPath({
       description: 'Produto criado',
       content: {
         'application/json': {
-          schema: successMessageSchema,
-          example: { status: 'success', message: 'Produto criado com sucesso' },
+          schema: successMessageSchema.extend({
+            id: z.uuid().openapi({
+              description:
+                'Id do produto criado, usado para enviar suas imagens',
+            }),
+          }),
+          example: {
+            status: 'success',
+            message: 'Produto criado com sucesso',
+            id: '9b2e7c41-5d3a-4f6b-8e1c-2a3b4c5d6e7f',
+          },
         },
       },
     },

@@ -19,6 +19,6 @@ export class CreateUseCase {
       throw new NotFoundError('Categoria não encontrada');
     }
 
-    await this.productRepository.create(body);
+    return await this.productRepository.create(body);
   }
 }
