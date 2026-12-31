@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages, plus the employee login and the admin categories page. `/admin/produtos` is a placeholder. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages, plus the employee login and the admin categories and products pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -52,11 +52,11 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 **Contract**
 - Routes are under `/api`; the default port is 3333. In development, Swagger UI is at `/api/docs` and the OpenAPI document at `/api/docs.json`.
 - Errors have the shape `{ status: 'error', message, details? }`, with `message` in Portuguese.
-- Creation returns a success message, not the created entity. `PUT` and `DELETE` return 204 with no body.
+- Creation returns a success message, not the created entity; `POST /products` also returns the new `id`. `PUT` and `DELETE` return 204 with no body.
 - `GET /products` requires `skip` and `limit` and returns `{ data, total }`, newest first; there is no sorting parameter. Optional filters, combinable: `categoryId`, `size` (only with stock available), `minPrice` and `maxPrice` (cents, both inclusive) and `name` (part of the name, case- and accent-insensitive). The API answers 400 to a `name` with only combining accents or with a null character; `listProducts` returns an empty list for these without calling it. Other lists return plain arrays.
 - Categories: the API documents no check for repeated names (the site does it), does not return product counts (`countProducts` reads `total`) and refuses to delete a category with products with a plain 400.
 - `price` is an integer in cents. Stock is per size: `P`, `M`, `G`, `GG`.
-- Products do not include images: fetch `/products/:productId/images`. Files are served at `/uploads/{storageKey}`, outside `/api`.
+- Products do not include images: fetch `/products/:productId/images`. Files are served at `/uploads/{storageKey}`, outside `/api`. `POST` to the same route takes 1 to 10 files in the multipart field `images` (JPEG, PNG or WebP, up to 5 MB each), adds them to the end and makes the first one of the product the main image. The site sends one file per Server Action call, so a retry sends only what is missing; `bodySizeLimit` in `next.config.js` allows for one file, not for several.
 
 **Authentication**
 - Login returns `accessToken` (15 minutes) and `refreshToken` (7 days) in the body. `saveSession` in `src/utils/session.ts` stores both in `httpOnly` cookies; never expose them to client code.
