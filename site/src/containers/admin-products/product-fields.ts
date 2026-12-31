@@ -1,4 +1,4 @@
-import type { NewProduct, Size } from '@/types/product';
+import type { NewProduct, Product, Size } from '@/types/product';
 import type { FieldRule } from '@/utils/form-fields';
 import { isUuid } from '@/utils/is-uuid';
 import { SIZES } from '@/utils/sizes';
@@ -74,6 +74,20 @@ export const EMPTY_PRODUCT: ProductValues = {
   price: '',
   stocks: buildStocks(() => ''),
 };
+
+/** Um tamanho que a API não informa não tem estoque. */
+export function toProductValues(product: Product): ProductValues {
+  const getQuantity = (size: Size) =>
+    product.stocks.find((stock) => stock.size === size)?.quantity ?? 0;
+
+  return {
+    name: product.name,
+    description: product.description,
+    categoryId: product.categoryId,
+    price: String(product.price),
+    stocks: buildStocks((size) => String(getQuantity(size))),
+  };
+}
 
 /** Lê a entrada da Server Action, que qualquer pessoa pode chamar. */
 export function readProductValues(input: unknown): ProductValues {

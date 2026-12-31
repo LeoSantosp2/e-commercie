@@ -5,11 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import { RetryButton } from '@/components/retry-button';
 
-import { LIST_TITLE_ID } from './product-list-section';
-
-function focusListTitle() {
-  document.getElementById(LIST_TITLE_ID)?.focus({ preventScroll: true });
-}
+import { focusListTitle } from './product-list-section';
 
 interface RetryListButtonProps {
   /** A função que o `error.tsx` recebe. */
@@ -28,7 +24,7 @@ export function RetryListButton({ reset }: RetryListButtonProps) {
     () => () => {
       // Após um erro da página, o título com o foco some junto com o botão
       if (wasUsed.current && document.activeElement === document.body) {
-        focusListTitle();
+        focusListTitle({ preventScroll: true });
       }
     },
     [],
@@ -39,7 +35,7 @@ export function RetryListButton({ reset }: RetryListButtonProps) {
       onRetry={async () => {
         wasUsed.current = true;
         // O botão é desativado e depois some, e o foco se perderia
-        focusListTitle();
+        focusListTitle({ preventScroll: true });
 
         const { pathname, search } = window.location;
         router.replace(pathname + search, { scroll: false });

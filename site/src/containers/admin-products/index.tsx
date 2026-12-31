@@ -5,8 +5,9 @@ import { listCategories } from '@/services/categories';
 import { getWallColors } from '@/utils/wall-colors';
 
 import { ProductForm } from './product-form';
+import { ProductManager } from './product-manager';
 
-/** O cadastro e, abaixo dele, a lista de produtos em `children`. */
+/** O cadastro ou a edição e, abaixo, a lista de produtos em `children`. */
 export async function AdminProductsContainer({
   children,
 }: {
@@ -19,16 +20,19 @@ export async function AdminProductsContainer({
     <div className="flex min-h-dvh flex-col">
       <AdminHeader />
       <main className="px-gutter flex flex-1 flex-col gap-8 pt-3 pb-14">
-        <section
-          className={`rounded-3xl p-[clamp(20px,2.5vw,36px)] ${getWallColors(2)}`}
+        <ProductManager
+          categories={categories}
+          formClassName={`rounded-3xl p-[clamp(20px,2.5vw,36px)] ${getWallColors(2)}`}
+          newProduct={
+            categories.length > 0 ? (
+              <ProductForm categories={categories} />
+            ) : (
+              <NoCategories />
+            )
+          }
         >
-          {categories.length > 0 ? (
-            <ProductForm categories={categories} />
-          ) : (
-            <NoCategories />
-          )}
-        </section>
-        {children}
+          {children}
+        </ProductManager>
       </main>
     </div>
   );

@@ -9,6 +9,7 @@ import { SIZES } from '@/utils/sizes';
 import { PAGE_SIZE } from './list-params';
 import { Pagination } from './pagination';
 import { LIST_ERROR } from './product-list-section';
+import { ProductRowActions } from './product-row-actions';
 import { RetryListButton } from './retry-list-button';
 
 /** Até esta quantidade, o estoque aparece em destaque. */
@@ -75,20 +76,23 @@ export async function ProductTable({ result, query }: ProductTableProps) {
         tabIndex={0}
         className="overflow-x-auto focus-visible:-outline-offset-3"
       >
-        <table className="w-full min-w-[720px] table-fixed text-left leading-[1.35] tabular-nums">
+        <table className="w-full min-w-[840px] table-fixed text-left leading-[1.35] tabular-nums">
           <thead className="text-muted text-sm">
             <tr className="*:border-line *:border-b *:px-2.5 *:py-3.5 *:font-semibold *:first:pl-4 *:last:pr-4">
-              <th scope="col" className="w-[40%]">
+              <th scope="col" className="w-[35%]">
                 Produto
               </th>
-              <th scope="col" className="w-[26%]">
+              <th scope="col" className="w-[21%]">
                 Categoria
               </th>
-              <th scope="col" className="w-[14%] text-right">
+              <th scope="col" className="w-[13%] text-right">
                 Preço
               </th>
-              <th scope="col" className="w-[20%] text-right">
+              <th scope="col" className="w-[17%] text-right">
                 Estoque
+              </th>
+              <th scope="col" className="w-[14%] text-right">
+                Ações
               </th>
             </tr>
           </thead>
@@ -144,6 +148,9 @@ function ProductRow({ product, image, categoryName }: ProductRowProps) {
         <span className="text-caption text-muted block">
           {formatStocks(product.stocks)}
         </span>
+      </td>
+      <td className={CELL_CLASSES}>
+        <ProductRowActions id={product.id} name={product.name} />
       </td>
     </tr>
   );

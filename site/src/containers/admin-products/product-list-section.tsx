@@ -1,6 +1,13 @@
+import { ListMessage } from './list-message';
+
 export const LIST_TITLE_ID = 'products-title';
 export const LIST_ERROR =
   'Não foi possível carregar os produtos agora. Tente novamente em instantes.';
+
+/** Para quando o controle usado some da tela. */
+export function focusListTitle(options?: FocusOptions) {
+  document.getElementById(LIST_TITLE_ID)?.focus(options);
+}
 
 interface ProductListSectionProps {
   search?: React.ReactNode;
@@ -27,6 +34,7 @@ export function ProductListSection({
         </h2>
         {search}
       </div>
+      <ListMessage />
       {children}
     </section>
   );
