@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminCategoriesContainer } from '@/containers/admin-categories';
+import { AdminEmployeesContainer } from '@/containers/admin-employees';
 import { AdminProductsContainer } from '@/containers/admin-products';
 import { ProductListContainer } from '@/containers/admin-products/product-list';
 
@@ -64,6 +65,7 @@ it('should find the pages and the layouts of the folder', () => {
       'page.tsx',
       PUBLIC_PAGE,
       ROOT_LAYOUT,
+      'funcionarios/page.tsx',
       'produtos/page.tsx',
       'produtos/layout.tsx',
     ]),
@@ -119,6 +121,12 @@ describe('employee', () => {
   it('should open the categories', async () => {
     await expect(openRoute('categorias/page.tsx')).resolves.toMatchObject({
       type: AdminCategoriesContainer,
+    });
+  });
+
+  it('should open the registration of employees', async () => {
+    await expect(openRoute('funcionarios/page.tsx')).resolves.toMatchObject({
+      type: AdminEmployeesContainer,
     });
   });
 

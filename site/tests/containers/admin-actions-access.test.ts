@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildAccessToken } from '../helpers/access-token';
 import { errorResponse, jsonResponse, mockApi } from '../helpers/api';
 import { buildEmployee, uuid } from '../helpers/factories';
+import { buildFormData } from '../helpers/form-data';
 import { catchRedirect } from '../helpers/redirect';
 import { openSession, resetSessions } from '../helpers/session';
 
@@ -68,6 +69,14 @@ function buildUpload() {
 
 /** Argumentos que passariam pela validação, para só o acesso impedir a action. */
 const VALID_ARGS: Record<string, unknown[]> = {
+  addEmployee: [
+    buildFormData({
+      name: 'Ana Lima',
+      email: 'ana@empresa.com',
+      password: 'senha1234',
+      confirmPassword: 'senha1234',
+    }),
+  ],
   addProduct: [PRODUCT_INPUT],
   editProduct: [uuid(1), PRODUCT_INPUT],
   uploadImage: [uuid(1), buildUpload()],
@@ -85,6 +94,7 @@ it('should find the actions of the admin', () => {
   expect(ACTIONS.map(({ name }) => name)).toEqual(
     expect.arrayContaining([
       ...PUBLIC_ACTIONS,
+      'addEmployee',
       'addCategory',
       'renameCategory',
       'removeCategory',

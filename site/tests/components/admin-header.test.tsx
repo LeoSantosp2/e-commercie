@@ -30,6 +30,7 @@ describe('AdminHeader', () => {
       ['PayCommercie, página inicial', '/'],
       ['Produtos', '/admin/produtos'],
       ['Categorias', '/admin/categorias'],
+      ['Funcionários', '/admin/funcionarios'],
     ]);
     expect(
       screen.getByRole('button', { name: /mudar para tema/i }),
@@ -39,6 +40,7 @@ describe('AdminHeader', () => {
   it.each([
     ['/admin/produtos', ['Produtos']],
     ['/admin/categorias', ['Categorias']],
+    ['/admin/funcionarios', ['Funcionários']],
     ['/admin/outra', []],
   ])('should mark the current page in the menu at %s', (pathname, current) => {
     navigation.usePathname.mockReturnValue(pathname);
