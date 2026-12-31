@@ -17,13 +17,14 @@ export interface FormField<Name extends string> extends FieldRule<
 /** Mensagem de cada campo inválido. */
 export type FormErrors = Partial<Record<string, string>>;
 
-export type FormResult =
-  | { status: 'success' }
+export type FormFailure =
   | { status: 'invalid'; errors: FormErrors }
   | { status: 'failed'; message: string };
 
+export type FormResult = { status: 'success' } | FormFailure;
+
 /** A chamada ao servidor do site falhou, então não há resposta da API. */
-export const REQUEST_ERROR: FormResult = {
+export const REQUEST_ERROR: FormFailure = {
   status: 'failed',
   message: 'Não foi possível conectar ao servidor. Tente novamente mais tarde.',
 };

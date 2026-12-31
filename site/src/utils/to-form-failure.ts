@@ -2,7 +2,7 @@ import 'server-only';
 
 import { ApiError } from '@/services/api';
 
-import { hasErrors, type FieldRule, type FormResult } from './form-fields';
+import { hasErrors, type FieldRule, type FormFailure } from './form-fields';
 import { logFailure } from './log-failure';
 
 /**
@@ -13,7 +13,7 @@ export function toFormFailure(
   error: unknown,
   fields: Pick<FieldRule<unknown>, 'name' | 'error'>[],
   failure: string,
-): FormResult {
+): FormFailure {
   if (!(error instanceof ApiError)) throw error;
 
   // A validação da API pode ser mais rígida que a nossa
