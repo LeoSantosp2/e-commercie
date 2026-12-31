@@ -28,6 +28,24 @@ describe('docs router', () => {
     expect(Stock.properties.size.enum).toEqual(['P', 'M', 'G', 'GG']);
   });
 
+  it('GET /api/docs.json should document the id of a created product', async () => {
+    const response = await request(app).get('/api/docs.json');
+    const created = response.body.paths['/products'].post.responses['201'];
+
+    expect(created.content['application/json'].schema).toEqual({
+      allOf: [
+        { $ref: '#/components/schemas/SuccessMessage' },
+        {
+          type: 'object',
+          properties: {
+            id: expect.objectContaining({ type: 'string', format: 'uuid' }),
+          },
+          required: ['id'],
+        },
+      ],
+    });
+  });
+
   it('GET /api/docs/ should serve the Swagger UI pointing to docs.json', async () => {
     const page = await request(app).get('/api/docs/');
 

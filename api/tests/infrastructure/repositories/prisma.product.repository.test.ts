@@ -213,19 +213,25 @@ describe('PrismaProductRepository', () => {
     await expect(repository.listOne(IDS.product)).resolves.toBeNull();
   });
 
-  it('create should insert the product with its stocks', async () => {
-    await repository.create(body);
+  it('create should insert the product with its stocks and return its id', async () => {
+    prisma.product.create.mockResolvedValue({ id: IDS.product });
 
+    await expect(repository.create(body)).resolves.toBe(IDS.product);
     expect(prisma.product.create).toHaveBeenCalledWith({
       data: { ...storedProduct, stocks: { create: stocks } },
+      select: { id: true },
     });
   });
 
   it('create should insert the product without stocks when the list is empty', async () => {
-    await repository.create({ ...body, stocks: [] });
+    prisma.product.create.mockResolvedValue({ id: IDS.product });
 
+    await expect(repository.create({ ...body, stocks: [] })).resolves.toBe(
+      IDS.product,
+    );
     expect(prisma.product.create).toHaveBeenCalledWith({
       data: { ...storedProduct, stocks: { create: [] } },
+      select: { id: true },
     });
   });
 
@@ -278,9 +284,14 @@ describe('PrismaProductRepository', () => {
     });
 
     it('create should store the original and the unaccented names', async () => {
+      prisma.product.create.mockResolvedValue({ id: IDS.product });
+
       await repository.create({ ...body, name });
 
-      expect(prisma.product.create).toHaveBeenCalledWith({ data: expected });
+      expect(prisma.product.create).toHaveBeenCalledWith({
+        data: expected,
+        select: { id: true },
+      });
     });
 
     it('update should store the original and the unaccented names', async () => {

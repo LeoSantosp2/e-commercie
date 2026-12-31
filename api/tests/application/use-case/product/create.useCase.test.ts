@@ -27,12 +27,12 @@ describe('product CreateUseCase', () => {
     return { useCase, productRepository, categoryRepository };
   };
 
-  it('should create a product in an existing category', async () => {
+  it('should create a product in an existing category and return its id', async () => {
     const { useCase, productRepository, categoryRepository } = setup();
     categoryRepository.listOne.mockResolvedValue(makeCategory());
+    productRepository.create.mockResolvedValue(IDS.product);
 
-    await useCase.execute(body);
-
+    await expect(useCase.execute(body)).resolves.toBe(IDS.product);
     expect(categoryRepository.listOne).toHaveBeenCalledWith(IDS.category);
     expect(productRepository.create).toHaveBeenCalledWith(body);
   });

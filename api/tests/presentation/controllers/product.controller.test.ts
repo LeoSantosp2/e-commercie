@@ -202,8 +202,9 @@ describe('ProductController', () => {
     expect(res.json).toHaveBeenCalledWith(product);
   });
 
-  it('POST should create the product and answer 201', async () => {
+  it('POST should create the product and answer 201 with its id', async () => {
     const { controller, create } = setup();
+    create.execute.mockResolvedValue(IDS.product);
     const res = makeResponse();
 
     await controller.POST(makeRequest({ body }), res);
@@ -213,6 +214,7 @@ describe('ProductController', () => {
     expect(res.json).toHaveBeenCalledWith({
       status: 'success',
       message: 'Produto criado com sucesso',
+      id: IDS.product,
     });
   });
 

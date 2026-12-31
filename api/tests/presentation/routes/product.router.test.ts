@@ -181,8 +181,9 @@ describe('product router', () => {
   });
 
   describe('POST /api/products', () => {
-    it('should create the product', async () => {
+    it('should create the product and return its id', async () => {
       categories.listOne.mockResolvedValue(makeCategory());
+      products.create.mockResolvedValue(IDS.product);
 
       const response = await request(app)
         .post('/api/products')
@@ -190,7 +191,11 @@ describe('product router', () => {
         .send(body);
 
       expect(response.status).toBe(201);
-      expect(response.body.message).toBe('Produto criado com sucesso');
+      expect(response.body).toEqual({
+        status: 'success',
+        message: 'Produto criado com sucesso',
+        id: IDS.product,
+      });
       expect(products.create).toHaveBeenCalledWith(body);
     });
 
