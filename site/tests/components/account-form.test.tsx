@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense, use, useState } from 'react';
+import { redirect } from 'next/navigation';
+import { Component, Suspense, use, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AccountForm } from '@/components/account-form';
@@ -8,6 +9,7 @@ import { REGISTER_FIELDS } from '@/containers/register/register-fields';
 import type { FormResult } from '@/utils/form-fields';
 
 import { createDeferred } from '../helpers/deferred';
+import { catchRedirect } from '../helpers/redirect';
 import { getToasts, getToastTexts, renderWithToaster } from '../helpers/toast';
 
 const TAKEN = 'E-mail já cadastrado';
@@ -220,6 +222,93 @@ describe('failures', () => {
     );
     expect(getToasts()).toEqual([]);
     expect(getEmail()).toHaveValue('maria@email.com');
+  });
+});
+
+describe('redirect', () => {
+  /** No site, é o Next.js que recebe o erro e abre a outra página. */
+  class Boundary extends Component<{
+    onError: (error: unknown) => void;
+    children: React.ReactNode;
+  }> {
+    state = { hasError: false };
+
+    static getDerivedStateFromError() {
+      return { hasError: true };
+    }
+
+    componentDidCatch(error: unknown) {
+      this.props.onError(error);
+    }
+
+    render() {
+      return this.state.hasError ? 'Saiu da tela' : this.props.children;
+    }
+  }
+
+  it('should reach Next.js instead of becoming a message', async () => {
+    // O React registra todo erro que chega a um limite
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+    action.mockImplementation(async () => redirect('/admin/login'));
+    view.rerender(<Boundary onError={onError}>{renderForm()}</Boundary>);
+    await fillForm();
+
+    await submit();
+
+    expect(await screen.findByText('Saiu da tela')).toBeInTheDocument();
+    expect(onError).toHaveBeenCalledTimes(1);
+    await expect(
+      catchRedirect(Promise.reject(onError.mock.calls[0][0])),
+    ).resolves.toMatchObject({ url: '/admin/login' });
+    expect(getToasts()).toEqual([]);
+  });
+});
+
+describe('message built from the values', () => {
+  const successMessage = vi.fn<(values: Record<string, string>) => string>();
+  const renderWithFunction = (onSuccess?: () => void) => (
+    <AccountForm
+      fields={REGISTER_FIELDS}
+      action={action}
+      submitLabel="Enviar"
+      pendingLabel="Enviando..."
+      successMessage={successMessage}
+      onSuccess={onSuccess}
+    />
+  );
+
+  beforeEach(() => {
+    successMessage.mockImplementation(({ name }) => `Conta de ${name} criada.`);
+  });
+
+  it('should use what was sent, and not what was typed later', async () => {
+    const { promise, resolve } = createDeferred<FormResult>();
+    action.mockReturnValue(promise);
+    view.rerender(renderWithFunction());
+    await fillForm();
+    await submit();
+    await userEvent.type(getName(), ' Souza');
+
+    await act(async () => resolve({ status: 'success' }));
+
+    expect(getToastTexts()).toEqual([
+      'Conta de Maria Silva criada. O que você mudou durante o envio não foi incluído.',
+    ]);
+  });
+
+  it('should also be shown when leaving the page', async () => {
+    const onSuccess = vi.fn();
+    action.mockResolvedValue({ status: 'success' });
+    view.rerender(renderWithFunction(onSuccess));
+    await fillForm();
+
+    await submit();
+
+    await waitFor(() =>
+      expect(getToastTexts()).toEqual(['Conta de Maria Silva criada.']),
+    );
+    expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 });
 
