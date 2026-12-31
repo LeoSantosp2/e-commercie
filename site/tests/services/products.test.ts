@@ -5,11 +5,15 @@ import {
   addMainImages,
   countProducts,
   createProduct,
+  deleteImage,
+  deleteProduct,
   getMainImage,
   getProduct,
   listAllProducts,
   listProductImages,
   listProducts,
+  updateProduct,
+  uploadProductImage,
 } from '@/services/products';
 
 import { errorResponse, jsonResponse, mockApi } from '../helpers/api';
@@ -177,24 +181,30 @@ describe('listProductImages', () => {
   });
 });
 
-describe('createProduct', () => {
-  const PRODUCT = {
-    name: 'Camiseta básica',
-    description: 'Camiseta de algodão com gola redonda',
-    price: 5990,
-    categoryId: uuid(900),
-    stocks: [{ size: 'P' as const, quantity: 10 }],
-  };
+const PRODUCT = {
+  name: 'Camiseta básica',
+  description: 'Camiseta de algodão com gola redonda',
+  price: 5990,
+  categoryId: uuid(900),
+  stocks: [{ size: 'P' as const, quantity: 10 }],
+};
 
-  it('should send the product with the token', async () => {
+const noContent = () => new Response(null, { status: 204 });
+
+describe('createProduct', () => {
+  it('should send the product with the token and return its id', async () => {
     const { fetchMock, getPaths } = mockApi(() =>
       jsonResponse(
-        { status: 'success', message: 'Produto criado com sucesso' },
+        {
+          status: 'success',
+          message: 'Produto criado com sucesso',
+          id: uuid(1),
+        },
         201,
       ),
     );
 
-    await expect(createProduct(PRODUCT, 'access-1')).resolves.toBeUndefined();
+    await expect(createProduct(PRODUCT, 'access-1')).resolves.toBe(uuid(1));
 
     expect(getPaths()).toEqual(['/api/products']);
     const init = fetchMock.mock.calls[0][1];
@@ -212,6 +222,86 @@ describe('createProduct', () => {
       status: 404,
       message: 'Categoria não encontrada',
     });
+  });
+});
+
+describe('updateProduct', () => {
+  it('should send the product to its address, with the token', async () => {
+    const { fetchMock, getPaths } = mockApi(noContent);
+
+    await updateProduct(uuid(1), PRODUCT, 'access-1');
+
+    expect(getPaths()).toEqual([`/api/products/${uuid(1)}`]);
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.method).toBe('PUT');
+    expect(JSON.parse(String(init.body))).toEqual(PRODUCT);
+    expect(new Headers(init.headers).get('Authorization')).toBe(
+      'Bearer access-1',
+    );
+  });
+});
+
+describe.each([
+  ['deleteProduct', deleteProduct, '/api/products/'],
+  ['deleteImage', deleteImage, '/api/images/'],
+])('%s', (_, remove, path) => {
+  it('should delete by id, with the token', async () => {
+    const { fetchMock, getPaths } = mockApi(noContent);
+
+    await remove(uuid(7), 'access-1');
+
+    expect(getPaths()).toEqual([path + uuid(7)]);
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.method).toBe('DELETE');
+    expect(new Headers(init.headers).get('Authorization')).toBe(
+      'Bearer access-1',
+    );
+  });
+});
+
+describe('uploadProductImage', () => {
+  it('should send only the file, in the field the API reads', async () => {
+    const { fetchMock, getPaths } = mockApi(() =>
+      jsonResponse(
+        { status: 'success', message: 'Imagens enviadas com sucesso' },
+        201,
+      ),
+    );
+    const file = new File(['foto'], 'azul.png', { type: 'image/png' });
+
+    await uploadProductImage(uuid(1), file, 'access-1');
+
+    expect(getPaths()).toEqual([`/api/products/${uuid(1)}/images`]);
+    const init = fetchMock.mock.calls[0][1];
+    const headers = new Headers(init.headers);
+    expect(init.method).toBe('POST');
+    expect([...(init.body as FormData)]).toEqual([['images', file]]);
+    expect(headers.get('Authorization')).toBe('Bearer access-1');
+    // O fetch o define, com o separador dos campos
+    expect(headers.has('Content-Type')).toBe(false);
+  });
+});
+
+describe.each<[string, (id: string) => Promise<unknown>, string]>([
+  ['updateProduct', (id) => updateProduct(id, PRODUCT), '/api/products/a%2Fb'],
+  ['deleteProduct', (id) => deleteProduct(id), '/api/products/a%2Fb'],
+  [
+    'uploadProductImage',
+    (id) => uploadProductImage(id, new File(['x'], 'azul.png')),
+    '/api/products/a%2Fb/images',
+  ],
+  ['deleteImage', (id) => deleteImage(id), '/api/images/a%2Fb'],
+])('%s', (_, call, path) => {
+  it('should escape the id and reject with the error of the API', async () => {
+    const details = { code: 'LIMIT_FILE_SIZE', field: 'images' };
+    const { getPaths } = mockApi(() => errorResponse(400, 'Motivo', details));
+
+    await expect(call('a/b')).rejects.toMatchObject({
+      status: 400,
+      message: 'Motivo',
+      details,
+    });
+    expect(getPaths()).toEqual([path]);
   });
 });
 
