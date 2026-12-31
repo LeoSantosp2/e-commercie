@@ -7,11 +7,11 @@ import {
   getFormErrors,
   hasErrors,
   readFormValues,
-  REQUEST_ERROR,
   type FormErrors,
   type FormField,
   type FormResult,
 } from '@/utils/form-fields';
+import { sendAction } from '@/utils/send-action';
 
 interface AccountFormProps<Name extends string> {
   /** Na ordem da tela. O campo `password` ganha o botão de mostrar a senha. */
@@ -20,7 +20,8 @@ interface AccountFormProps<Name extends string> {
   action: (data: FormData) => Promise<FormResult>;
   submitLabel: string;
   pendingLabel: string;
-  successMessage: string;
+  /** Uma função recebe o que foi enviado. */
+  successMessage: string | ((values: Record<Name, string>) => string);
   /** Sai da tela. Sem isto, o formulário é limpo para um novo envio. */
   onSuccess?: () => void;
 }
@@ -76,12 +77,17 @@ export function AccountForm<Name extends string>({
     if (hasErrors(invalid)) return focusFirstInvalid(form, invalid);
 
     startTransition(async () => {
-      const result = await action(data).catch(() => REQUEST_ERROR);
+      const result = await sendAction(action(data));
 
       if (result.status === 'failed') return setFailure(result.message);
 
+      const message =
+        typeof successMessage === 'function'
+          ? successMessage(values)
+          : successMessage;
+
       if (result.status === 'success' && onSuccess) {
-        toast.success(successMessage);
+        toast.success(message);
         // Em uma transição, o botão fica ocupado até a outra página abrir
         return startTransition(onSuccess);
       }
@@ -104,10 +110,10 @@ export function AccountForm<Name extends string>({
 
       if (edited.length > 0) {
         toast.success(
-          `${successMessage} O que você mudou durante o envio não foi incluído.`,
+          `${message} O que você mudou durante o envio não foi incluído.`,
         );
       } else {
-        toast.success(successMessage);
+        toast.success(message);
         form.reset();
       }
       setErrors({});

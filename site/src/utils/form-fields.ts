@@ -38,6 +38,28 @@ export const EMAIL_FIELD: FormField<'email'> = {
   isValid: ({ email }) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
 };
 
+/** De quem ganha uma conta, seja cliente ou funcionário. */
+export const NEW_PASSWORD_FIELDS: FormField<'password' | 'confirmPassword'>[] =
+  [
+    {
+      name: 'password',
+      label: 'Senha',
+      type: 'password',
+      autoComplete: 'new-password',
+      error: 'Use pelo menos 8 caracteres.',
+      isValid: ({ password }) => password.length >= 8,
+    },
+    {
+      name: 'confirmPassword',
+      label: 'Confirmar senha',
+      type: 'password',
+      autoComplete: 'new-password',
+      error: 'Digite a mesma senha nos dois campos.',
+      isValid: ({ password, confirmPassword }) =>
+        confirmPassword.length > 0 && confirmPassword === password,
+    },
+  ];
+
 /**
  * Lê os campos como texto. Aceita qualquer valor porque também recebe a entrada
  * das Server Actions, que qualquer pessoa pode chamar.

@@ -5,6 +5,8 @@ import { getWallColors } from '@/utils/wall-colors';
 import { WallSide } from './wall-side';
 
 interface AccountLayoutProps {
+  /** Sem isto, é o da loja, só com o essencial. */
+  header?: React.ReactNode;
   title: string;
   /** Classes com a altura mínima. */
   className: string;
@@ -13,8 +15,12 @@ interface AccountLayoutProps {
   children: React.ReactNode;
 }
 
-/** Tela de acesso à conta: uma etiqueta pendurada entre as roupas da parede. */
+/**
+ * Tela de acesso ou de cadastro: uma etiqueta pendurada entre as roupas da
+ * parede.
+ */
 export function AccountLayout({
+  header = <Header isMinimal />,
   title,
   className,
   wallIndex = 1,
@@ -22,7 +28,7 @@ export function AccountLayout({
 }: AccountLayoutProps) {
   return (
     <div className={`flex flex-col ${className}`}>
-      <Header isMinimal />
+      {header}
       <main className={`flex flex-1 flex-col ${getWallColors(wallIndex)}`}>
         <div className="mt-7 h-2.5 bg-(--rail)" />
         <div className="flex flex-1 justify-center">
