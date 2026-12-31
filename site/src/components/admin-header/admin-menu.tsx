@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 const PAGES = [
   { href: '/admin/produtos', label: 'Produtos' },
   { href: '/admin/categorias', label: 'Categorias' },
+  { href: '/admin/funcionarios', label: 'Funcionários' },
 ];
 
 export function AdminMenu() {
