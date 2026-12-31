@@ -78,7 +78,7 @@ In docs files, customize validation schemas with Zod's native `.meta()`, not `.o
 - Code identifiers and test descriptions (`should ...`) are in English. Comments, API messages, validation messages and OpenAPI text are in **Brazilian Portuguese**.
 - Throw `AppError` subclasses for expected failures; never build error responses in controllers. Error shape: `{ status: 'error', message, details? }`.
 - Controllers use arrow-function properties named after the verb (`GET` for lists, `SHOW` for one item, `POST`, `PUT`, `DELETE`; `LOGIN`, `REFRESH`, `LOGOUT` in auth).
-- `POST` creation returns 201 with `{ status: 'success', message }`, not the created entity. `PUT` and `DELETE` return 204.
+- `POST` creation returns 201 with `{ status: 'success', message }`, not the created entity. Exception: `POST /products` also returns the product `id`, which the front-end needs to upload images. `PUT` and `DELETE` return 204.
 - Prisma models are PascalCase/camelCase, mapped to snake_case tables and columns with `@@map`/`@map`.
 - Commits follow Conventional Commits in English with a scope: `feat(api): ...`, `test(api): ...`.
 
