@@ -1,8 +1,10 @@
+import type { ReviewItem } from '@/containers/product/review-items';
 import type { Category } from '@/types/category';
 import type { Address, Customer } from '@/types/customer';
 import type { Employee } from '@/types/employee';
 import type { ProductImage } from '@/types/image';
 import type { Product } from '@/types/product';
+import type { Review } from '@/types/review';
 
 const DATE = '2026-01-01T12:00:00.000Z';
 
@@ -100,6 +102,34 @@ export function buildImage(changes: Partial<ProductImage> = {}): ProductImage {
     productId: uuid(1),
     createdAt: DATE,
     updatedAt: DATE,
+    ...changes,
+  };
+}
+
+/** Como a API devolve, com os dados do autor. */
+export function buildReview(changes: Partial<Review> = {}): Review {
+  return {
+    id: uuid(800),
+    rating: 5,
+    comment: 'Tecido macio e ótimo caimento',
+    productId: uuid(1),
+    customerId: uuid(200),
+    customerName: 'Maria Silva',
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+/** Como o navegador recebe. */
+export function buildReviewItem(changes: Partial<ReviewItem> = {}): ReviewItem {
+  return {
+    id: uuid(800),
+    rating: 5,
+    comment: 'Tecido macio e ótimo caimento',
+    author: 'Maria S.',
+    date: '1 de janeiro de 2026',
+    isOwn: false,
     ...changes,
   };
 }
