@@ -53,7 +53,7 @@ const imageUploadSchema = z.object({
     }),
 });
 
-const productIdParamSchema = z.object({
+export const productIdParamSchema = z.object({
   productId: z.uuid().openapi({ description: 'Identificador do produto' }),
 });
 

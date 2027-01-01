@@ -54,6 +54,13 @@ const productResponseSchema = registry.register(
       stocks: z.array(stockResponseSchema).openapi({
         description: 'Estoque por tamanho, ordenado de P a GG',
       }),
+      averageRating: z.number().nullable().openapi({
+        description:
+          'Média das notas com uma casa decimal, ou null se não houver avaliações',
+      }),
+      reviewCount: z.number().int().min(0).openapi({
+        description: 'Quantidade de avaliações',
+      }),
       createdAt: z.iso.datetime(),
       updatedAt: z.iso.datetime(),
     })
@@ -61,6 +68,8 @@ const productResponseSchema = registry.register(
       example: {
         id: '9b2e7c41-5d3a-4f6b-8e1c-2a3b4c5d6e7f',
         ...productExample,
+        averageRating: 4.5,
+        reviewCount: 2,
         createdAt: '2026-01-01T12:00:00.000Z',
         updatedAt: '2026-01-01T12:00:00.000Z',
       },
@@ -258,7 +267,7 @@ registry.registerPath({
   tags,
   summary: 'Remove um produto',
   description:
-    'Somente funcionários. Remove também as imagens do produto e seus arquivos.',
+    'Somente funcionários. Remove também as avaliações, as imagens do produto e seus arquivos.',
   security,
   request: { params: idParamSchema },
   responses: {

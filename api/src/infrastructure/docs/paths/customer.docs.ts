@@ -223,8 +223,8 @@ registry.registerPath({
   tags,
   summary: 'Remove a conta do próprio cliente',
   description:
-    'Somente o próprio cliente. Remove também os endereços; se o usuário ' +
-    'também for funcionário, só o cadastro de cliente é removido.',
+    'Somente o próprio cliente. Remove também os endereços e as avaliações; ' +
+    'se o usuário também for funcionário, só o cadastro de cliente é removido.',
   security,
   request: { params: idParamSchema },
   responses: {
