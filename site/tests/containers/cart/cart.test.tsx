@@ -468,7 +468,7 @@ describe('failures', () => {
     );
     expect(getSummary()).not.toHaveTextContent('Total R$');
     expect(
-      screen.queryByRole('button', { name: 'Finalizar compra' }),
+      screen.queryByRole('link', { name: 'Finalizar compra' }),
     ).not.toBeInTheDocument();
 
     catalog[uuid(1)] = shirt;
@@ -477,6 +477,9 @@ describe('failures', () => {
     await waitFor(() =>
       expect(getSummary()).toHaveTextContent('Total R$ 249,70'),
     );
+    expect(
+      screen.getByRole('link', { name: 'Finalizar compra' }),
+    ).toBeInTheDocument();
     expect(getCartProducts).toHaveBeenLastCalledWith([uuid(1)]);
   });
 
@@ -505,16 +508,23 @@ describe('failures', () => {
 });
 
 describe('checkout', () => {
-  it('should say that the purchase is not available yet', async () => {
+  it('should lead to the checkout', async () => {
     await openCart([SHIRT]);
-    const message =
-      'Ainda não é possível finalizar a compra. Suas peças continuam no carrinho.';
-    expect(screen.queryByText(message)).not.toBeInTheDocument();
 
-    await userEvent.click(getButton('Finalizar compra'));
+    expect(
+      screen.getByRole('link', { name: 'Finalizar compra' }),
+    ).toHaveAttribute('href', '/finalizar-compra');
+  });
 
-    expect(screen.getByText(message)).toBeInTheDocument();
-    expect(getStoredCart()).toEqual([SHIRT]);
+  it('should say once that the shipping comes later, out of the total', async () => {
+    await openCart([SHIRT, PANTS]);
+
+    const shipping = within(getSummary()).getAllByText('Frete');
+    expect(shipping).toHaveLength(1);
+    expect(shipping[0].closest('li')).toHaveTextContent(
+      'Calculado na próxima etapa',
+    );
+    expect(getSummary()).toHaveTextContent('Total R$ 249,70');
   });
 
   it('should offer to continue shopping', async () => {
