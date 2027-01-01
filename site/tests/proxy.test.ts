@@ -136,6 +136,75 @@ describe('renewal', () => {
   });
 });
 
+describe('login destination', () => {
+  const DESTINATION = 'destino=/finalizar-compra';
+
+  it.each([
+    `/login?${DESTINATION}`,
+    `/cadastro?${DESTINATION}`,
+    '/login?destino=%2Ffinalizar-compra',
+  ])('should open the checkout from %s with a valid session', async (path) => {
+    const response = await visit(path, VALID);
+
+    expect(getRedirectUrl(response)).toBe(`${SITE}/finalizar-compra`);
+  });
+
+  it.each([
+    'https://site-falso.test',
+    '//site-falso.test',
+    '/finalizar-compra/x',
+    '',
+  ])('should open the store with the invalid value "%s"', async (value) => {
+    const response = await visit(
+      `/login?destino=${encodeURIComponent(value)}`,
+      VALID,
+    );
+
+    expect(getRedirectUrl(response)).toBe(`${SITE}/`);
+  });
+
+  it('should only redirect from the access pages', async () => {
+    expect(isPassedOn(await visit(`/carrinho?${DESTINATION}`, VALID))).toBe(
+      true,
+    );
+  });
+
+  it('should open the checkout with the new pair after a renewal', async () => {
+    const response = await visit(`/login?${DESTINATION}`, EXPIRED);
+
+    expect(getRedirectUrl(response)).toBe(`${SITE}/finalizar-compra`);
+    expect(response.cookies.getAll()).toMatchObject(toSessionCookies(TOKENS));
+  });
+
+  it('should open the login, without cookies, when the renewal is rejected', async () => {
+    vi.mocked(refreshTokens).mockRejectedValue(
+      new ApiError(401, 'Refresh token expirado'),
+    );
+
+    const response = await visit(`/login?${DESTINATION}`, EXPIRED);
+
+    expect(isPassedOn(response)).toBe(true);
+    expect(getPageCookies(response)).toEqual(['outro=1']);
+    expect(response.cookies.get('refresh_token')?.value).toBe('');
+  });
+
+  // Sem isto, o checkout e o login se redirecionariam sem fim
+  it('should open the login when the API refused the session of the cookies', async () => {
+    const response = await visit(
+      `/login?${DESTINATION}&sessao=recusada`,
+      VALID,
+    );
+
+    expect(isPassedOn(response)).toBe(true);
+  });
+
+  it('should ignore another value of `sessao`', async () => {
+    const response = await visit(`/login?${DESTINATION}&sessao=outra`, VALID);
+
+    expect(getRedirectUrl(response)).toBe(`${SITE}/finalizar-compra`);
+  });
+});
+
 describe('browser that did not receive the new cookies', () => {
   beforeEach(() => {
     vi.useFakeTimers();

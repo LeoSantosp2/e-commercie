@@ -22,11 +22,19 @@ const getPassword = () => screen.getByLabelText('Senha');
 const submit = () =>
   userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
+/** A página é assíncrona: a função é chamada e o resultado, renderizado. */
+async function open(searchParams: Record<string, string | string[]> = {}) {
+  renderWithToaster(
+    await LoginPage({
+      params: Promise.resolve({}),
+      searchParams: Promise.resolve(searchParams),
+    }),
+  );
+}
+
 // O comportamento comum do formulário está em account-form.test.tsx
 describe('login page', () => {
-  beforeEach(() => {
-    renderWithToaster(<LoginPage />);
-  });
+  beforeEach(() => open());
 
   it('should have a title and lead to sign-up and password recovery', () => {
     expect(metadata.title).toBe('Entrar');
@@ -115,5 +123,74 @@ describe('login page', () => {
     expect(getPassword()).toHaveAttribute('aria-invalid', 'false');
     expect(getToasts()).toEqual([]);
     expect(router.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe('destination after the login', () => {
+  const DESTINATION = '/finalizar-compra';
+  const getSignUp = () => screen.getByRole('link', { name: 'Cadastre-se' });
+
+  async function logIn() {
+    await userEvent.type(getEmail(), 'maria@email.com');
+    await userEvent.type(getPassword(), 'senha1234{Enter}');
+  }
+
+  it('should open the page that asked for the login', async () => {
+    vi.mocked(loginCustomer).mockResolvedValue({ status: 'success' });
+    await open({ destino: DESTINATION });
+
+    await logIn();
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(DESTINATION),
+    );
+  });
+
+  it('should take the destination to the sign-up', async () => {
+    await open({ destino: DESTINATION });
+
+    expect(getSignUp()).toHaveAttribute(
+      'href',
+      `/cadastro?destino=${DESTINATION}`,
+    );
+  });
+
+  it.each([
+    { destino: 'https://site-falso.test' },
+    { destino: '//site-falso.test' },
+    { destino: [DESTINATION, DESTINATION] },
+  ])('should ignore the invalid destination $destino', async (searchParams) => {
+    vi.mocked(loginCustomer).mockResolvedValue({ status: 'success' });
+    await open(searchParams);
+    expect(getSignUp()).toHaveAttribute('href', '/cadastro');
+
+    await logIn();
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith('/'),
+    );
+  });
+
+  it('should keep the destination after a wrong password', async () => {
+    const message = 'E-mail ou senha inválidos';
+    vi.mocked(loginCustomer)
+      .mockResolvedValueOnce({ status: 'failed', message })
+      .mockResolvedValueOnce({ status: 'success' });
+    await open({ destino: DESTINATION });
+
+    await logIn();
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(message),
+    );
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(getSignUp()).toHaveAttribute(
+      'href',
+      `/cadastro?destino=${DESTINATION}`,
+    );
+
+    await submit();
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(DESTINATION),
+    );
   });
 });

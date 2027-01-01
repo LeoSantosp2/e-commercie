@@ -220,6 +220,45 @@ describe.each(ACTIONS)('$name', ({ run, runInvalid, service, sent, log }) => {
   });
 });
 
+// As outras actions só existem no perfil, e os testes acima esperam `/login`
+describe('login destination of addAddress', () => {
+  const DESTINATIONS = [
+    {
+      destination: '/finalizar-compra',
+      url: '/login?destino=/finalizar-compra',
+    },
+    { destination: 'https://site-falso.test', url: '/login' },
+    { destination: '//site-falso.test', url: '/login' },
+    { destination: ['/finalizar-compra'], url: '/login' },
+  ];
+
+  it.each(DESTINATIONS)(
+    'should send a visitor with $destination to $url',
+    async ({ destination, url }) => {
+      resetSessions();
+
+      await expect(
+        catchRedirect(addAddress(ADDRESS, destination)),
+      ).resolves.toMatchObject({ url });
+      expectNoApiCall();
+    },
+  );
+
+  it.each(DESTINATIONS)(
+    'should end a refused session with $destination and go to $url',
+    async ({ destination, url }) => {
+      vi.mocked(createAddress).mockRejectedValue(
+        new ApiError(401, 'Token inválido'),
+      );
+
+      await expect(
+        catchRedirect(addAddress(ADDRESS, destination)),
+      ).resolves.toMatchObject({ url });
+      expect(getCookies()).toEqual([]);
+    },
+  );
+});
+
 describe('validation of the personal data', () => {
   it.each([
     [{ name: ' ' }, { name: 'Digite seu nome.' }],

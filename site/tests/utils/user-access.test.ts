@@ -85,6 +85,12 @@ describe('requireUser', () => {
     });
   });
 
+  it('should tell the login which page to open afterwards', async () => {
+    await expect(
+      catchRedirect(requireUser('/finalizar-compra')),
+    ).resolves.toMatchObject({ url: '/login?destino=/finalizar-compra' });
+  });
+
   it('should not go to the login when the session could not be renewed', async () => {
     cookieStore.set({ name: 'refresh_token', value: 'refresh-1' });
 

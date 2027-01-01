@@ -9,11 +9,38 @@ import { getToastTexts, renderWithToaster } from '../../helpers/toast';
 
 vi.mock('@/containers/register/actions');
 
+/** A página é assíncrona: a função é chamada e o resultado, renderizado. */
+async function open(searchParams: Record<string, string | string[]> = {}) {
+  renderWithToaster(
+    await RegisterPage({
+      params: Promise.resolve({}),
+      searchParams: Promise.resolve(searchParams),
+    }),
+  );
+}
+
+// O login, que vem depois do cadastro, é quem abre o destino
+describe('destination after the login', () => {
+  it.each([
+    ['/finalizar-compra', '/login?destino=/finalizar-compra'],
+    ['https://site-falso.test', '/login'],
+    ['//site-falso.test', '/login'],
+  ])(
+    'should turn the destination %s into the link %s',
+    async (destino, href) => {
+      await open({ destino });
+
+      expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute(
+        'href',
+        href,
+      );
+    },
+  );
+});
+
 // O comportamento comum do formulário está em account-form.test.tsx
 describe('sign-up page', () => {
-  beforeEach(() => {
-    renderWithToaster(<RegisterPage />);
-  });
+  beforeEach(() => open());
 
   it('should have a title and lead to login and password recovery', () => {
     expect(metadata.title).toBe('Cadastro');
