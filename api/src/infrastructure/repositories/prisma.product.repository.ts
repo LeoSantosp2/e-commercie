@@ -22,8 +22,36 @@ const omit = { searchName: true } satisfies Prisma.ProductOmit;
 // O Prisma não escapa os curingas do LIKE (%, _ e \) no contains
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
+// Acrescenta a média e a quantidade de avaliações com uma única consulta
+const withRatings = async <T extends { id: string }>(products: T[]) => {
+  const ratings = await prisma.review.groupBy({
+    by: ['productId'],
+    where: { productId: { in: products.map((product) => product.id) } },
+    _avg: { rating: true },
+    _count: true,
+  });
+  const ratingByProduct = new Map(
+    ratings.map((rating) => [rating.productId, rating]),
+  );
+
+  return products.map((product) => {
+    const rating = ratingByProduct.get(product.id);
+    const average = rating?._avg.rating ?? null;
+
+    return {
+      ...product,
+      averageRating: average === null ? null : Math.round(average * 10) / 10,
+      reviewCount: rating?._count ?? 0,
+    };
+  });
+};
+
 export class PrismaProductRepository implements ProductRepository {
-  async listAll(skip: number, limit: number, filters: ProductFilters) {
+  async listAll(
+    skip: number,
+    limit: number,
+    filters: ProductFilters,
+  ): ReturnType<ProductRepository['listAll']> {
     const { categoryId, size, minPrice, maxPrice, name } = filters;
     const price = {
       ...(minPrice !== undefined && { gte: minPrice }),
@@ -42,7 +70,7 @@ export class PrismaProductRepository implements ProductRepository {
       }),
     };
 
-    return await prisma.$transaction([
+    const [products, total] = await prisma.$transaction([
       prisma.product.findMany({
         skip: skip,
         take: limit,
@@ -55,10 +83,22 @@ export class PrismaProductRepository implements ProductRepository {
         where: where,
       }),
     ]);
+
+    return [await withRatings(products), total];
   }
 
   async listOne(id: string) {
-    return await prisma.product.findUnique({ where: { id }, include, omit });
+    const product = await prisma.product.findUnique({
+      where: { id },
+      include,
+      omit,
+    });
+
+    if (!product) return null;
+
+    const [productWithRating] = await withRatings([product]);
+
+    return productWithRating ?? null;
   }
 
   async create({ stocks, ...product }: ProductData) {

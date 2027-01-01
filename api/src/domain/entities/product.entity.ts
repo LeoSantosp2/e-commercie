@@ -22,6 +22,9 @@ export interface Product {
   price: number;
   categoryId: string;
   stocks: Stock[];
+  // Média das notas com uma casa decimal; null quando não há avaliações
+  averageRating: number | null;
+  reviewCount: number;
   createdAt: Date;
   updatedAt: Date;
 }

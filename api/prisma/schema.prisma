@@ -38,6 +38,7 @@ model Product {
 
   images      Image[]
   stocks      Stock[]
+  reviews     Review[]
 
   @@map("products")
 }
@@ -79,6 +80,24 @@ model Stock {
   @@map("stocks")
 }
 
+model Review {
+  id          String   @id @default(uuid())
+  // De 1 a 5, garantido também por um CHECK criado na migration
+  rating      Int
+  comment     String?
+  productId   String   @map("product_id")
+  customerId  String   @map("customer_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customer    Customer @relation(fields: [customerId], references: [userId], onDelete: Cascade)
+
+  @@unique([productId, customerId])
+  @@index([customerId])
+  @@map("reviews")
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
@@ -105,6 +124,7 @@ model Customer {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   addresses    Address[]
+  reviews      Review[]
 
   @@map("customers")
 }

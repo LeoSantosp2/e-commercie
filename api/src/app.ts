@@ -4,6 +4,7 @@ import cors from 'cors';
 import categoryRouter from '@/presentation/routes/category.router';
 import productRouter from '@/presentation/routes/product.router';
 import imageRouter from '@/presentation/routes/image.router';
+import reviewRouter from '@/presentation/routes/review.router';
 import customerRouter from '@/presentation/routes/customer.router';
 import addressRouter from '@/presentation/routes/address.router';
 import employeeRouter from '@/presentation/routes/employee.router';
@@ -54,6 +55,7 @@ class App {
     this.app.use('/api', categoryRouter);
     this.app.use('/api', productRouter);
     this.app.use('/api', imageRouter);
+    this.app.use('/api', reviewRouter);
     this.app.use('/api', customerRouter);
     this.app.use('/api', addressRouter);
     this.app.use('/api', employeeRouter);

@@ -108,7 +108,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
 
   async delete(id: string) {
     await prisma.$transaction(async (tx) => {
-      // Os endereços são removidos em cascata junto com o cliente
+      // Os endereços e as avaliações são removidos em cascata junto com o cliente
       await tx.customer.delete({ where: { userId: id } });
 
       // Se o usuário também for funcionário, mantém o usuário
