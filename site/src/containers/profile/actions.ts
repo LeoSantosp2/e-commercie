@@ -18,6 +18,11 @@ import {
   type FormResult,
 } from '@/utils/form-fields';
 import { isUuid } from '@/utils/is-uuid';
+import {
+  buildAccessPath,
+  toLoginDestination,
+  type LoginDestination,
+} from '@/utils/login-destination';
 import { endSession } from '@/utils/session';
 import { toFormFailure } from '@/utils/to-form-failure';
 import { requireUser } from '@/utils/user-access';
@@ -37,15 +42,17 @@ type User = Awaited<ReturnType<typeof requireUser>>;
  * Qualquer pessoa pode chamar uma Server Action, então nada roda antes de
  * confirmar que há um usuário. A API confirma o resto: que ele é cliente e dono
  * dos dados. As falhas dela viram um resultado, para a tela continuar como
- * estava. `operation` devolve a falha da validação, se houver.
+ * estava. `operation` devolve a falha da validação, se houver. `destination` é a
+ * página aberta depois do login, se ele for necessário.
  */
 async function runAsUser(
   operation: (user: User) => Promise<FormFailure | void>,
   fields: Parameters<typeof toFormFailure>[1],
   failure: string,
+  destination?: LoginDestination,
 ): Promise<ProfileResult> {
   try {
-    const invalid = await operation(await requireUser());
+    const invalid = await operation(await requireUser(destination));
     if (invalid) return invalid;
 
     revalidatePath('/perfil');
@@ -55,7 +62,7 @@ async function runAsUser(
       // Com os cookies de uma sessão recusada, o proxy não abriria o login
       if (error.status === 401) {
         await endSession();
-        redirect('/login');
+        redirect(buildAccessPath('/login', destination));
       }
 
       // A tela está desatualizada: o endereço ou o cadastro não existe mais
@@ -96,6 +103,7 @@ function saveAddress(
   input: unknown,
   save: (user: User, address: NewAddress) => Promise<void>,
   failure: string,
+  destination?: LoginDestination,
 ) {
   return runAsUser(
     async (user) => {
@@ -107,6 +115,7 @@ function saveAddress(
     },
     ADDRESS_FIELDS,
     failure,
+    destination,
   );
 }
 
@@ -114,11 +123,15 @@ function assertAddressId(id: unknown): asserts id is string {
   if (!isUuid(id)) throw new ApiError(404, 'Endereço não encontrado');
 }
 
-export async function addAddress(input: unknown): Promise<ProfileResult> {
+export async function addAddress(
+  input: unknown,
+  destination?: unknown,
+): Promise<ProfileResult> {
   return saveAddress(
     input,
     (user, address) => createAddress(user.id, address, user.accessToken),
     'Falha ao cadastrar o endereço',
+    toLoginDestination(destination),
   );
 }
 

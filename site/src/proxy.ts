@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import {
+  DESTINATION_PARAM,
+  hasRejectedSession,
+  toLoginDestination,
+} from '@/utils/login-destination';
+import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
   toSessionCookies,
@@ -12,7 +17,7 @@ const VISITOR_PATHS = ['/login', '/cadastro'];
 
 /**
  * Renova a sessão antes da página, que não pode gravar cookies ao renderizar, e
- * tira das telas de acesso quem já está logado.
+ * tira das telas de acesso quem já está logado, levando-o ao destino do login.
  */
 export async function proxy(request: NextRequest) {
   const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
@@ -23,14 +28,17 @@ export async function proxy(request: NextRequest) {
     request.cookies.has(ACCESS_TOKEN_COOKIE) && !isSessionEnded(refreshToken);
   const renewal = isValid ? undefined : await renewSession(refreshToken);
 
+  const { pathname, searchParams } = request.nextUrl;
   // Um envio de formulário (POST) segue para a Server Action, que o responde
   const shouldLeave =
     renewal?.status !== 'rejected' &&
     request.method !== 'POST' &&
-    VISITOR_PATHS.includes(request.nextUrl.pathname);
+    VISITOR_PATHS.includes(pathname) &&
+    !hasRejectedSession(searchParams);
+  const destination = toLoginDestination(searchParams.get(DESTINATION_PARAM));
   const createResponse = () =>
     shouldLeave
-      ? NextResponse.redirect(new URL('/', request.url))
+      ? NextResponse.redirect(new URL(destination ?? '/', request.url))
       : NextResponse.next({ request: { headers: request.headers } });
 
   // Os cookies mudam na requisição, para esta mesma página, e na resposta

@@ -1,31 +1,17 @@
-import { redirect } from 'next/navigation';
-
 import { Header } from '@/components/header';
 import { LoadError } from '@/components/load-error';
 import { Notice } from '@/components/notice';
-import { ApiError } from '@/services/api';
-import { findCustomer } from '@/services/customers';
+import { loadCustomer } from '@/utils/load-customer';
 import { loadOrNull } from '@/utils/load-or-null';
-import { requireUser } from '@/utils/user-access';
 import { getWallColors } from '@/utils/wall-colors';
 
 import { Profile } from './profile';
 
-/** `customer` é `null` para um funcionário que não é cliente. */
-async function loadProfile() {
-  const { id, accessToken } = await requireUser();
-
-  try {
-    return { customer: await findCustomer(id, accessToken) };
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) redirect('/login');
-
-    throw error;
-  }
-}
-
 export async function ProfileContainer() {
-  const profile = await loadOrNull(loadProfile(), 'Falha ao carregar o perfil');
+  const profile = await loadOrNull(
+    loadCustomer(),
+    'Falha ao carregar o perfil',
+  );
 
   if (!profile) {
     return (

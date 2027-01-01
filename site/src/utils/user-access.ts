@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { ApiError } from '@/services/api';
 
 import { isUuid } from './is-uuid';
+import { buildAccessPath, type LoginDestination } from './login-destination';
 import { getAccessToken, hasSession } from './session';
 
 /**
@@ -45,11 +46,12 @@ export async function loadUser() {
 
 /**
  * Obrigatório em toda página e Server Action de quem está logado na loja, antes
- * de qualquer outra coisa. Visitantes vão para o login.
+ * de qualquer outra coisa. Visitantes vão para o login, que depois abre
+ * `destination` ou, sem ele, a página inicial.
  */
-export async function requireUser() {
+export async function requireUser(destination?: LoginDestination) {
   const user = await loadUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(buildAccessPath('/login', destination));
 
   return user;
 }
