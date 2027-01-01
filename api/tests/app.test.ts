@@ -4,8 +4,8 @@ import app from '@/app';
 import prismaClient from '@/infrastructure/config/prisma';
 
 import { asJson } from './helpers/app';
-import { IDS, makeImage, makeProduct } from './helpers/fixtures';
-import { asPrismaMock } from './helpers/prisma.mock';
+import { IDS, makeImage, makeProduct, makeReview } from './helpers/fixtures';
+import { asPrismaMock, mockTransactions } from './helpers/prisma.mock';
 
 // O app inteiro é carregado, mas nenhuma query chega ao banco
 jest.mock('@/infrastructure/config/prisma', () =>
@@ -19,6 +19,7 @@ const ALLOWED_ORIGIN = process.env.CORS_ORIGIN as string;
 describe('app', () => {
   beforeEach(() => {
     prisma.$queryRaw.mockResolvedValue([]);
+    prisma.review.groupBy.mockResolvedValue([]);
   });
 
   it('GET /api/health should report the database as connected', async () => {
@@ -105,6 +106,34 @@ describe('app', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual(asJson(images));
   });
+
+  // O router de produtos também é registrado antes do router de avaliações
+  it('should not let GET /products/:id capture the product reviews route', async () => {
+    const { customerName, ...review } = makeReview();
+    mockTransactions(prisma);
+    prisma.product.findUnique.mockResolvedValue(makeProduct());
+    prisma.review.findMany.mockResolvedValue([
+      { ...review, customer: { user: { name: customerName } } },
+    ]);
+    prisma.review.count.mockResolvedValue(1);
+
+    const response = await request(app).get(
+      `/api/products/${IDS.product}/reviews?skip=0&limit=10`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ data: [asJson(makeReview())], total: 1 });
+  });
+
+  it.each(['put', 'delete'] as const)(
+    'should register %s /reviews/:id',
+    async (method) => {
+      const response = await request(app)[method](`/api/reviews/${IDS.review}`);
+
+      // Sem o router registrado, a resposta seria 404
+      expect(response.status).toBe(401);
+    },
+  );
 
   it('should not expose the docs outside development', async () => {
     const response = await request(app).get('/api/docs.json');

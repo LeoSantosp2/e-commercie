@@ -17,6 +17,7 @@ const MODELS = [
   'product',
   'image',
   'stock',
+  'review',
   'refreshToken',
 ] as const;
 
@@ -31,6 +32,7 @@ const METHODS = [
   'updateMany',
   'delete',
   'count',
+  'groupBy',
 ] as const;
 
 type Model = (typeof MODELS)[number];

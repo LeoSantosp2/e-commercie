@@ -5,6 +5,7 @@ import { Customer } from '@/domain/entities/customer.entity';
 import { Employee } from '@/domain/entities/employee.entity';
 import { Image } from '@/domain/entities/image.entity';
 import { Product } from '@/domain/entities/product.entity';
+import { Review } from '@/domain/entities/review.entity';
 
 // Entidades de exemplo. Passe "overrides" para ajustar só o que o teste precisa.
 
@@ -20,6 +21,7 @@ export const IDS = {
   product: '66666666-6666-4666-8666-666666666666',
   user: '77777777-7777-4777-8777-777777777777',
   refreshToken: '88888888-8888-4888-8888-888888888888',
+  review: '99999999-9999-4999-8999-999999999999',
 } as const;
 
 export const makeAddress = (overrides: Partial<Address> = {}): Address => ({
@@ -104,6 +106,20 @@ export const makeProduct = (overrides: Partial<Product> = {}): Product => ({
   price: 499990,
   categoryId: IDS.category,
   stocks: [{ size: 'M', quantity: 10 }],
+  averageRating: 4.5,
+  reviewCount: 2,
+  createdAt,
+  updatedAt,
+  ...overrides,
+});
+
+export const makeReview = (overrides: Partial<Review> = {}): Review => ({
+  id: IDS.review,
+  rating: 5,
+  comment: 'Produto excelente',
+  productId: IDS.product,
+  customerId: IDS.customer,
+  customerName: 'Maria Silva',
   createdAt,
   updatedAt,
   ...overrides,

@@ -5,6 +5,7 @@ import { CustomerRepository } from '@/domain/entities/customer.entity';
 import { EmployeeRepository } from '@/domain/entities/employee.entity';
 import { ImageRepository, ImageStorage } from '@/domain/entities/image.entity';
 import { ProductRepository } from '@/domain/entities/product.entity';
+import { ReviewRepository } from '@/domain/entities/review.entity';
 import { PasswordHasher } from '@/domain/providers/password.hasher';
 import {
   AccessTokenProvider,
@@ -75,6 +76,14 @@ export const makeImageStorage = (): jest.Mocked<ImageStorage> => ({
 
 export const makeProductRepository = (): jest.Mocked<ProductRepository> => ({
   listAll: jest.fn(),
+  listOne: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  delete: jest.fn(),
+});
+
+export const makeReviewRepository = (): jest.Mocked<ReviewRepository> => ({
+  listByProduct: jest.fn(),
   listOne: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),

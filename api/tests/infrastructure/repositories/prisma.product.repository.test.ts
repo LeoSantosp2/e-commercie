@@ -2,7 +2,7 @@ import { ProductFilters } from '@/domain/entities/product.entity';
 import prismaClient from '@/infrastructure/config/prisma';
 import { PrismaProductRepository } from '@/infrastructure/repositories/prisma.product.repository';
 
-import { IDS, makeProduct } from '../../helpers/fixtures';
+import { IDS } from '../../helpers/fixtures';
 import { asPrismaMock, mockTransactions } from '../../helpers/prisma.mock';
 
 jest.mock('@/infrastructure/config/prisma', () =>
@@ -34,22 +34,46 @@ const include = {
 
 const omit = { searchName: true };
 
+// Produto como o Prisma devolve: sem a média e a quantidade de avaliações
+const makeRow = (id: string = IDS.product) => ({
+  id,
+  name: 'Notebook',
+  description: 'Notebook com 16GB de RAM',
+  price: 499990,
+  categoryId: IDS.category,
+  stocks: [{ size: 'M', quantity: 10 }],
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+});
+
+const ratingsQuery = (...ids: string[]) => ({
+  by: ['productId'],
+  where: { productId: { in: ids } },
+  _avg: { rating: true },
+  _count: true,
+});
+
 describe('PrismaProductRepository', () => {
   const repository = new PrismaProductRepository();
 
   beforeEach(() => {
     mockTransactions(prisma);
+    prisma.product.findMany.mockResolvedValue([]);
+    prisma.review.groupBy.mockResolvedValue([]);
   });
 
   describe('listAll', () => {
     it('should return the page and the total filtered by category', async () => {
-      const products = [makeProduct()];
-      prisma.product.findMany.mockResolvedValue(products);
+      const row = makeRow();
+      prisma.product.findMany.mockResolvedValue([row]);
       prisma.product.count.mockResolvedValue(1);
 
       await expect(
         repository.listAll(10, 5, { categoryId: IDS.category }),
-      ).resolves.toEqual([products, 1]);
+      ).resolves.toEqual([
+        [{ ...row, averageRating: null, reviewCount: 0 }],
+        1,
+      ]);
       expect(prisma.product.findMany).toHaveBeenCalledWith({
         skip: 10,
         take: 5,
@@ -157,6 +181,60 @@ describe('PrismaProductRepository', () => {
     );
   });
 
+  describe('ratings', () => {
+    it('listAll should add the ratings of the whole page with a single query', async () => {
+      const [first, second, third] = ['first', 'second', 'third'].map((id) =>
+        makeRow(id),
+      );
+      prisma.product.findMany.mockResolvedValue([first, second, third]);
+      prisma.product.count.mockResolvedValue(30);
+      // Fora da ordem da página e sem o produto que não tem avaliações
+      prisma.review.groupBy.mockResolvedValue([
+        { productId: 'third', _avg: { rating: 2 }, _count: 1 },
+        { productId: 'first', _avg: { rating: 13 / 3 }, _count: 3 },
+      ]);
+
+      await expect(
+        repository.listAll(0, 3, { categoryId: '' }),
+      ).resolves.toStrictEqual([
+        [
+          { ...first, averageRating: 4.3, reviewCount: 3 },
+          { ...second, averageRating: null, reviewCount: 0 },
+          { ...third, averageRating: 2, reviewCount: 1 },
+        ],
+        30,
+      ]);
+      expect(prisma.review.groupBy.mock.calls).toStrictEqual([
+        [ratingsQuery('first', 'second', 'third')],
+      ]);
+    });
+
+    it.each([
+      [13 / 3, 4.3],
+      [14 / 3, 4.7],
+      [4.25, 4.3],
+      [4.96, 5],
+      [1, 1],
+    ])(
+      'listOne should round the average %p to %p',
+      async (average, rounded) => {
+        prisma.product.findUnique.mockResolvedValue(makeRow());
+        prisma.review.groupBy.mockResolvedValue([
+          { productId: IDS.product, _avg: { rating: average }, _count: 3 },
+        ]);
+
+        await expect(repository.listOne(IDS.product)).resolves.toStrictEqual({
+          ...makeRow(),
+          averageRating: rounded,
+          reviewCount: 3,
+        });
+        expect(prisma.review.groupBy.mock.calls).toStrictEqual([
+          [ratingsQuery(IDS.product)],
+        ]);
+      },
+    );
+  });
+
   // String.raw mantém as barras invertidas como estão escritas
   it.each([
     ['%', String.raw`\%`],
@@ -196,10 +274,14 @@ describe('PrismaProductRepository', () => {
   );
 
   it('listOne should find the product by id', async () => {
-    const product = makeProduct();
-    prisma.product.findUnique.mockResolvedValue(product);
+    const row = makeRow();
+    prisma.product.findUnique.mockResolvedValue(row);
 
-    await expect(repository.listOne(IDS.product)).resolves.toBe(product);
+    await expect(repository.listOne(IDS.product)).resolves.toEqual({
+      ...row,
+      averageRating: null,
+      reviewCount: 0,
+    });
     expect(prisma.product.findUnique).toHaveBeenCalledWith({
       where: { id: IDS.product },
       include,
@@ -211,6 +293,7 @@ describe('PrismaProductRepository', () => {
     prisma.product.findUnique.mockResolvedValue(null);
 
     await expect(repository.listOne(IDS.product)).resolves.toBeNull();
+    expect(prisma.review.groupBy).not.toHaveBeenCalled();
   });
 
   it('create should insert the product with its stocks and return its id', async () => {
