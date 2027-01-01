@@ -13,6 +13,8 @@ import {
 } from '@/utils/form-fields';
 import { sendAction } from '@/utils/send-action';
 
+import { AccountField } from './account-field';
+
 interface AccountFormProps<Name extends string> {
   /** Na ordem da tela. O campo `password` ganha o botão de mostrar a senha. */
   fields: FormField<Name>[];
@@ -131,45 +133,24 @@ export function AccountForm<Name extends string>({
       onSubmit={handleSubmit}
       className="flex flex-col gap-[18px]"
     >
-      {fields.map(({ name, label, type, autoComplete }) => {
-        const error = errors[name];
-        const errorId = `${name}-error`;
-
-        return (
-          <div key={name} className="flex min-w-0 flex-col gap-1.5">
-            <label htmlFor={name} className="font-medium">
-              {label}
-            </label>
-            <div className="relative">
-              <input
-                id={name}
-                name={name}
-                type={type === 'password' && isPasswordVisible ? 'text' : type}
-                autoComplete={autoComplete}
-                required
-                aria-invalid={!!error}
-                aria-describedby={error ? errorId : undefined}
-                className={`border-muted text-input focus-visible:border-accent focus-visible:shadow-accent aria-invalid:not-focus-visible:border-danger h-11 w-full border-b-2 focus-visible:shadow-[0_2px_0] focus-visible:outline-hidden ${name === 'password' ? 'pr-24' : ''}`}
-              />
-              {name === 'password' && (
-                <button
-                  type="button"
-                  onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                  className="text-muted absolute top-0 right-2 h-11 px-3 text-sm font-semibold"
-                >
-                  {isPasswordVisible ? 'Ocultar' : 'Mostrar'}
-                  <span className="sr-only"> senha</span>
-                </button>
-              )}
-            </div>
-            {error && (
-              <p id={errorId} className="text-danger text-sm leading-[1.4]">
-                {error}
-              </p>
-            )}
-          </div>
-        );
-      })}
+      {fields.map(({ name, label, type, autoComplete }) => (
+        <AccountField
+          key={name}
+          id={name}
+          name={name}
+          label={label}
+          type={type}
+          autoComplete={autoComplete}
+          required
+          error={errors[name]}
+          isPasswordVisible={isPasswordVisible}
+          onTogglePassword={
+            name === 'password'
+              ? () => setIsPasswordVisible(!isPasswordVisible)
+              : undefined
+          }
+        />
+      ))}
       <button
         type="submit"
         // `disabled` tiraria o foco do botão durante o envio

@@ -8,6 +8,8 @@ interface AccountLayoutProps {
   /** Sem isto, é o da loja, só com o essencial. */
   header?: React.ReactNode;
   title: string;
+  /** Texto abaixo do título. */
+  description?: string;
   /** Classes com a altura mínima. */
   className: string;
   /** Posição da cor da parede em `getWallColors`. */
@@ -22,6 +24,7 @@ interface AccountLayoutProps {
 export function AccountLayout({
   header = <Header isMinimal />,
   title,
+  description,
   className,
   wallIndex = 1,
   children,
@@ -39,9 +42,14 @@ export function AccountLayout({
           />
           <div className="flex min-w-0 flex-[0_1_500px] flex-col px-4 pb-14">
             <HangingTag size="xl">
-              <h1 className="text-title-sm text-center font-semibold">
-                {title}
-              </h1>
+              <div className="flex flex-col gap-3.5 text-center">
+                <h1 className="text-title-sm font-semibold text-balance">
+                  {title}
+                </h1>
+                {description && (
+                  <p className="text-input text-pretty">{description}</p>
+                )}
+              </div>
               {children}
             </HangingTag>
           </div>
