@@ -13,9 +13,12 @@ interface AddressFormProps {
   /** O endereço a editar. Sem ele, o formulário cadastra um novo. */
   address?: Address;
   transition: ReturnType<typeof useTransition>;
+  /** Cadastra o endereço novo. */
+  add?: typeof addAddress;
   onSave: (values: AddressValues) => void;
   onNotFound?: () => void;
-  onCancel: () => void;
+  /** Sem isto, o formulário já começa aberto e não pode ser fechado. */
+  onCancel?: () => void;
 }
 
 /** Em uma grade de seis colunas. */
@@ -32,6 +35,7 @@ const FIELD_CLASSES: Record<keyof AddressValues, string> = {
 export function AddressForm({
   address,
   transition,
+  add = addAddress,
   onSave,
   onNotFound,
   onCancel,
@@ -43,7 +47,7 @@ export function AddressForm({
       initialValues: toAddressValues(address),
       transition,
       save: (newValues) =>
-        address ? editAddress(address.id, newValues) : addAddress(newValues),
+        address ? editAddress(address.id, newValues) : add(newValues),
       onSave,
       onNotFound,
     });
@@ -70,8 +74,8 @@ export function AddressForm({
               value={values[field.name]}
               error={errors[field.name]}
               isPending={isPending}
-              // O botão que abriu o formulário acabou de sumir
-              autoFocus={index === 0}
+              // O botão que abriu o formulário, se havia um, acabou de sumir
+              autoFocus={index === 0 && !!onCancel}
               onChange={handleChange}
             />
           </div>
@@ -91,14 +95,16 @@ export function AddressForm({
         >
           {isPending ? 'Salvando...' : 'Salvar endereço'}
         </button>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={onCancel}
-          className="h-11 font-medium underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          Cancelar
-        </button>
+        {onCancel && (
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={onCancel}
+            className="h-11 font-medium underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            Cancelar
+          </button>
+        )}
       </div>
     </form>
   );

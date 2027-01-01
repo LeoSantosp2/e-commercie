@@ -21,7 +21,7 @@ interface ProfileFormOptions<Name extends string> {
 }
 
 /** Aplica a máscara sem levar o cursor para o fim do campo. */
-function applyMask(
+export function applyMask(
   input: HTMLInputElement,
   mask: (text: string) => string,
   inputType = '',
