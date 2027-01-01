@@ -6,45 +6,18 @@ import { cache } from 'react';
 import { ApiError } from '@/services/api';
 import { findEmployee } from '@/services/employees';
 
-import { isUuid } from './is-uuid';
-import { getAccessToken, hasSession } from './session';
-
-/**
- * Lê o id sem verificar a assinatura do token. Serve só para montar a chamada à
- * API, que recusa um token adulterado.
- */
-function readUserId(accessToken: string) {
-  try {
-    const payload = Buffer.from(accessToken.split('.')[1], 'base64url');
-    const { sub } = JSON.parse(payload.toString());
-
-    return isUuid(sub) ? sub : undefined;
-  } catch {
-    return undefined;
-  }
-}
+import { loadUser } from './user-access';
 
 /**
  * O funcionário logado, ou `null` para visitantes e clientes. Falha se a API não
  * puder confirmar. Uma única chamada por página, mesmo que usado várias vezes.
  */
 export const loadEmployee = cache(async () => {
-  if (!(await hasSession())) return null;
-
-  const accessToken = await getAccessToken();
-  // O proxy não conseguiu renovar a sessão, que ainda pode ser válida
-  if (!accessToken) {
-    throw new ApiError(
-      503,
-      'Não foi possível confirmar sua sessão. Tente novamente mais tarde.',
-    );
-  }
-
-  const id = readUserId(accessToken);
-  if (!id) return null;
+  const user = await loadUser();
+  if (!user) return null;
 
   try {
-    return await findEmployee(id, accessToken);
+    return await findEmployee(user.id, user.accessToken);
   } catch (error) {
     if (error instanceof ApiError && [401, 403].includes(error.status)) {
       return null;
