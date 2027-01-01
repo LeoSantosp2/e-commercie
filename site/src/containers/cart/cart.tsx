@@ -1,31 +1,29 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { toast } from 'react-toastify';
 
 import { Notice } from '@/components/notice';
 import { RetryButton } from '@/components/retry-button';
 import {
-  readCart,
   removeFromCart,
   restoreToCart,
   setCartQuantity,
-  subscribeToCart,
   type CartItem,
 } from '@/utils/cart';
 
 import { CartItemRow } from './cart-item-row';
 import {
+  countPieces,
   formatPieces,
   getLineId,
   getLineLabel,
-  toCartLine,
   type CartLine,
 } from './cart-line';
 import { EmptyCart } from './empty-cart';
 import { Summary } from './summary';
-import { useCartProducts } from './use-cart-products';
+import { useCartLines } from './use-cart-lines';
 
 interface Message {
   text: string;
@@ -41,23 +39,13 @@ const SAVE_ERROR: Message = {
 
 const TITLE_ID = 'cart-title';
 
-/** O servidor não conhece o carrinho, que fica no navegador. */
-const getServerItems = () => undefined;
-
 function focusElement(id: string) {
   document.getElementById(id)?.focus();
 }
 
 export function Cart() {
-  const items = useSyncExternalStore<CartItem[] | undefined>(
-    subscribeToCart,
-    readCart,
-    getServerItems,
-  );
-  const { results, retry } = useCartProducts(items);
+  const { lines, retry } = useCartLines();
   const [message, setMessage] = useState<Message>();
-
-  const lines = items?.map((item) => toCartLine(item, results[item.productId]));
 
   function handleChangeQuantity(line: CartLine, quantity: number) {
     const isSaved = setCartQuantity(line, quantity);
@@ -155,11 +143,9 @@ export function Cart() {
           >
             Seu carrinho
           </h1>
-          {items && (
+          {lines && (
             <span className="text-lg font-medium">
-              {formatPieces(
-                items.reduce((total, { quantity }) => total + quantity, 0),
-              )}
+              {formatPieces(countPieces(lines))}
             </span>
           )}
         </div>

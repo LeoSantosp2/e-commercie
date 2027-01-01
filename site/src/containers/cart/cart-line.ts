@@ -54,6 +54,25 @@ export function getLineLabel(line: CartLine) {
   return `${getLineName(line)}, tamanho ${line.size}`;
 }
 
+/** `undefined` enquanto faltar a resposta da API de alguma peça. */
+export function getLinesTotal(lines: CartLine[]) {
+  if (lines.some(({ status }) => status === 'loading' || status === 'failed')) {
+    return undefined;
+  }
+
+  return lines.reduce(
+    (sum, line) =>
+      line.status === 'available'
+        ? sum + line.product.price * line.quantity
+        : sum,
+    0,
+  );
+}
+
+export function countPieces(items: CartItem[]) {
+  return items.reduce((total, { quantity }) => total + quantity, 0);
+}
+
 export function formatPieces(count: number) {
   return `${count} ${count === 1 ? 'peça' : 'peças'}`;
 }
