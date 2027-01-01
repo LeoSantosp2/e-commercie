@@ -6,6 +6,7 @@ import { Header } from '@/components/header';
 import { LoadError } from '@/components/load-error';
 import { ProductPhoto } from '@/components/product-photo';
 import { listProductImages } from '@/services/products';
+import { listAllReviews } from '@/services/reviews';
 import { formatPrice } from '@/utils/format-price';
 import { loadCategories } from '@/utils/load-categories';
 import { loadOrNull } from '@/utils/load-or-null';
@@ -14,14 +15,20 @@ import { getWallColors } from '@/utils/wall-colors';
 import { AddToCartForm } from './add-to-cart-form';
 import { Gallery } from './gallery';
 import { loadProduct } from './load-product';
+import { loadReviewer } from './load-reviewer';
+import { RatingLink } from './rating-link';
 import { RelatedProducts } from './related-products';
+import { toReviewItems } from './review-items';
+import { ReviewsSection } from './reviews-section';
 
 export async function ProductContainer({ id }: { id: string }) {
   // Fora do Suspense: depois que o envio começa, o status não pode virar 404
-  const [product, images, categories] = await Promise.all([
+  const [product, images, categories, reviews, reviewer] = await Promise.all([
     loadProduct(id),
     loadOrNull(listProductImages(id), 'Falha ao carregar as imagens'),
     loadCategories(),
+    loadOrNull(listAllReviews(id), 'Falha ao carregar as avaliações'),
+    loadReviewer(id),
   ]);
 
   if (!product) {
@@ -34,6 +41,10 @@ export async function ProductContainer({ id }: { id: string }) {
   const categoryIndex =
     categories?.findIndex((item) => item.id === product.categoryId) ?? -1;
   const categoryName = categories?.[categoryIndex]?.name;
+
+  // O id e o nome completo dos autores não podem chegar ao navegador
+  const userId = reviewer.status === 'customer' ? reviewer.id : undefined;
+  const reviewItems = reviews ? toReviewItems(reviews, userId) : undefined;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -88,6 +99,7 @@ export async function ProductContainer({ id }: { id: string }) {
                 <p className="text-input wrap-anywhere whitespace-pre-line">
                   {product.description}
                 </p>
+                <RatingLink reviews={reviewItems} />
               </div>
               <p className="text-price-hero font-bold">
                 {formatPrice(product.price)}
@@ -96,6 +108,11 @@ export async function ProductContainer({ id }: { id: string }) {
             </HangingTag>
           </section>
         </div>
+        <ReviewsSection
+          productId={product.id}
+          reviews={reviewItems}
+          reviewer={reviewer}
+        />
         <Suspense>
           <RelatedProducts product={product} />
         </Suspense>

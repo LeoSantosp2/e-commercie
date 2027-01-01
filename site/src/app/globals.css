@@ -20,6 +20,7 @@
   --color-accent: #0f6b4a;
   --color-accent-foreground: #ffffff;
   --color-danger: #b3261e;
+  --color-star: #b87400;
 
   /* Prateleiras: a parede atrás das roupas e a arara que as segura. */
   --color-wall-blue: #c9dcf2;
@@ -97,6 +98,9 @@
   --text-price-hero: clamp(3rem, 5vw, 4.25rem);
   --text-price-hero--line-height: 1;
   --text-price-hero--letter-spacing: -0.05em;
+  --text-rating: clamp(5.25rem, 8.5vw, 7.75rem);
+  --text-rating--line-height: 0.9;
+  --text-rating--letter-spacing: -0.05em;
 }
 
 @layer base {
@@ -116,6 +120,7 @@
     --color-accent: #6fd3ac;
     --color-accent-foreground: #121212;
     --color-danger: #ffb4a8;
+    --color-star: #f2b233;
     --color-wall-blue: #1e2c3f;
     --color-wall-peach: #3a291d;
     --color-wall-green: #1f3325;
