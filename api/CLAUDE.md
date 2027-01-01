@@ -67,10 +67,15 @@ In docs files, customize validation schemas with Zod's native `.meta()`, not `.o
 - Multer writes files to `uploads/` before the use case runs, so failures must clean them up through `ImageStorage.delete` (see `image/create.useCase.ts`). Database cascades do not remove files, so product deletion does it explicitly.
 - Each product with images has exactly one primary image and sequential positions. Repository mutations that affect this lock the product row (`lockProduct`, `FOR UPDATE`) inside a transaction.
 
+**Reviews**
+- One review per customer per product. Only the author edits it; the author or any employee deletes it. This is checked in the use cases, not by `ensureOwner`.
+- Reviews are public: expose only the author's name, never the e-mail (so do not use `flattenUser`).
+- A product's `averageRating` and `reviewCount` are computed on read, not stored.
+
 **Data**
 - `price` is an integer; test fixtures treat it as cents (`499990`).
 - `PUT` replaces the resource: omitted optional fields are set to `null`.
-- `GET /products` requires integer `skip` and `limit` query params (400 otherwise) and returns `{ data, total }`. Other lists return plain arrays.
+- `GET /products` requires integer `skip` and `limit` query params (400 otherwise) and returns `{ data, total }`. `GET /products/:productId/reviews` does the same, and also rejects `skip` below 0 and `limit` below 1. Other lists return plain arrays.
 - `exactOptionalPropertyTypes` is on: convert optional values with `?? null` before passing them to Prisma instead of passing `undefined`.
 
 ## Conventions
