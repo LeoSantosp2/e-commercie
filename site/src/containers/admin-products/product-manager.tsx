@@ -3,13 +3,13 @@
 import { useRef, useState, useTransition } from 'react';
 import { toast } from 'react-toastify';
 
+import { DeleteDialog } from '@/components/delete-dialog';
 import type { Category } from '@/types/category';
 import type { ProductImage } from '@/types/image';
 import type { Product } from '@/types/product';
 import { sendAction } from '@/utils/send-action';
 
 import { openProduct, removeProduct } from './actions';
-import { DeleteDialog } from './delete-dialog';
 import {
   getEditButtonId,
   ProductActionsContext,
@@ -163,7 +163,9 @@ export function ProductManager({
       {deleting && (
         <DeleteDialog
           ref={dialogRef}
-          name={deleting.name}
+          title={`Excluir ${deleting.name}?`}
+          description="O produto sai da loja, e as fotos dele também são excluídas. Não dá para desfazer."
+          confirmLabel="Excluir produto"
           isPending={isPending}
           failure={deleteFailure}
           onConfirm={() => confirmDelete(deleting)}

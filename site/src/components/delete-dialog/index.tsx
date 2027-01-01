@@ -4,7 +4,10 @@ import { useEffect, useRef } from 'react';
 
 interface DeleteDialogProps {
   ref: React.RefObject<HTMLDialogElement | null>;
-  name: string;
+  title: string;
+  /** O que se perde com a exclusão. */
+  description: string;
+  confirmLabel: string;
   isPending: boolean;
   failure?: string;
   onConfirm: () => void;
@@ -15,7 +18,9 @@ interface DeleteDialogProps {
 /** Abre ao ser montado. Ao fechar, o navegador devolve o foco ao botão usado. */
 export function DeleteDialog({
   ref,
-  name,
+  title,
+  description,
+  confirmLabel,
   isPending,
   failure,
   onConfirm,
@@ -49,12 +54,9 @@ export function DeleteDialog({
           id="delete-title"
           className="text-panel font-semibold wrap-anywhere"
         >
-          Excluir {name}?
+          {title}
         </h2>
-        <p id="delete-description">
-          O produto sai da loja, e as fotos dele também são excluídas. Não dá
-          para desfazer.
-        </p>
+        <p id="delete-description">{description}</p>
         <p role="status" className="text-danger font-medium empty:sr-only">
           {failure}
         </p>
@@ -65,7 +67,7 @@ export function DeleteDialog({
             onClick={onConfirm}
             className="bg-danger text-background h-12 rounded-full px-[26px] font-semibold aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
           >
-            {isPending ? 'Excluindo...' : 'Excluir produto'}
+            {isPending ? 'Excluindo...' : confirmLabel}
           </button>
           <button
             ref={cancelRef}
