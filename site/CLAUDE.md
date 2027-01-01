@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Front-end of a clothing e-commerce: the customer store and the employee admin panel in a single app. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. It lives in `site/` of a monorepo whose REST API is in `../api` (see `../api/CLAUDE.md`).
 
-**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up and login pages, plus the employee login and the admin categories, products and employee registration pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
+**Status: early stage.** The front-end is being rewritten from scratch and only has the store home, category, product, cart, sign-up, login and password recovery pages (the last ones, under `/esqueci-minha-senha`, are navigation only: nothing is validated or sent), plus the employee login and the admin categories, products and employee registration pages. Items marked _(planned)_ are decisions already made but not implemented yet; remove the mark when they are. The root `../README.md` describes the old version of the project; do not rely on it.
 
 ## Commands
 
@@ -73,4 +73,5 @@ Data is fetched on the server: reads in Server Components, mutations in Server A
 
 **Known gaps in the API.** Do not invent endpoints; ask before working around these:
 - There are no cart, order, wishlist, coupon or review endpoints. The cart is kept in the browser: `src/utils/cart.ts` stores only product id, size and quantity in `localStorage`; read name, price and stock from the API.
+- There is no password recovery endpoint: no way to request a link or to change a forgotten password.
 - Login and sign-up are limited to 5 requests per 20 minutes per IP. Since requests come from the Next.js server, all users would share that limit.
