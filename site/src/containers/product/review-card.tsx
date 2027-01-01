@@ -54,7 +54,7 @@ export function ReviewCard({
             onClick={onDelete}
             className={BUTTON_CLASSES}
           >
-            {isLocked ? 'Excluindo...' : 'Excluir'}
+            Excluir
           </button>
         </div>
       )}

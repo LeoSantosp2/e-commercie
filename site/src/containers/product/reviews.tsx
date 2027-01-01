@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'react-toastify';
 
+import { DeleteDialog } from '@/components/delete-dialog';
 import { sendAction } from '@/utils/send-action';
 
 import { removeReview } from './actions';
@@ -33,11 +34,14 @@ interface ReviewsProps {
 export function Reviews({ productId, reviews, notice }: ReviewsProps) {
   const [chosenRating, setChosenRating] = useState<number>();
   const [isEditing, setIsEditing] = useState(false);
+  /** A avaliação do usuário, à espera da confirmação para ser excluída. */
+  const [deletingId, setDeletingId] = useState<string>();
   const [failure, setFailure] = useState<string>();
   /** Elemento que recebe o foco se o controle usado sumir da tela. */
   const [nextFocus, setNextFocus] = useState<{ id: string }>();
   const [isDeleting, startTransition] = useTransition();
   const listRef = useRef<HTMLUListElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const { average, count, bars } = summarizeRatings(reviews);
   const own = reviews.find(({ isOwn }) => isOwn);
@@ -63,7 +67,7 @@ export function Reviews({ productId, reviews, notice }: ReviewsProps) {
     setNextFocus({ id: focusId });
   }
 
-  function handleDelete({ id }: ReviewItem) {
+  function confirmDelete(id: string) {
     if (isDeleting) return;
 
     setFailure(undefined);
@@ -75,15 +79,26 @@ export function Reviews({ productId, reviews, notice }: ReviewsProps) {
       }
       // Em uma transição, a tela muda junto com a lista atualizada
       startTransition(() => {
+        if (result.status === 'failed' || result.status === 'invalid') {
+          return setFailure(
+            `Sua avaliação não foi excluída. ${'message' in result ? result.message : ''}`,
+          );
+        }
+
+        // O diálogo devolve o foco ao botão, que pode sumir com a avaliação
+        dialogRef.current?.close();
         setNextFocus({ id: TITLE_ID });
 
-        if (result.status === 'success') return setChosenRating(undefined);
-        if (result.status === 'not-found') {
-          return setFailure('Sua avaliação já tinha sido excluída.');
+        switch (result.status) {
+          case 'success':
+            return setChosenRating(undefined);
+          case 'not-found':
+            return setFailure('Sua avaliação já tinha sido excluída.');
+          case 'forbidden':
+            return setFailure(
+              `Sua avaliação não foi excluída. ${result.message}`,
+            );
         }
-        setFailure(
-          `Sua avaliação não foi excluída. ${'message' in result ? result.message : ''}`,
-        );
       });
     });
   }
@@ -134,7 +149,8 @@ export function Reviews({ productId, reviews, notice }: ReviewsProps) {
         )}
       </div>
       <p role="status" className="text-danger font-medium empty:-mb-8">
-        {failure}
+        {/* Com o diálogo aberto, a falha aparece nele */}
+        {!deletingId && failure}
       </p>
       {count > 0 && (
         <div className="flex flex-col gap-3">
@@ -201,7 +217,11 @@ export function Reviews({ productId, reviews, notice }: ReviewsProps) {
                         setIsEditing(true);
                       }
                 }
-                onDelete={() => handleDelete(review)}
+                onDelete={() => {
+                  if (isDeleting) return;
+                  setFailure(undefined);
+                  setDeletingId(review.id);
+                }}
               />
             ))}
           </ul>
@@ -234,6 +254,18 @@ export function Reviews({ productId, reviews, notice }: ReviewsProps) {
             />
           ))}
       </div>
+      {deletingId && (
+        <DeleteDialog
+          ref={dialogRef}
+          title="Excluir sua avaliação?"
+          description="Sua nota e seu comentário saem da página desta peça. Não dá para desfazer."
+          confirmLabel="Excluir avaliação"
+          isPending={isDeleting}
+          failure={failure}
+          onConfirm={() => confirmDelete(deletingId)}
+          onClose={() => setDeletingId(undefined)}
+        />
+      )}
     </>
   );
 }
