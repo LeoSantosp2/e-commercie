@@ -12,6 +12,10 @@ import { logout, refreshTokens } from '@/services/auth';
 import { toSessionCookies } from '@/utils/session-cookies';
 import { revokeSession } from '@/utils/session-renewal';
 
+import {
+  FAKE_PRODUCT_DESTINATIONS,
+  PRODUCT_DESTINATION,
+} from './helpers/destinations';
 import { resetSessions } from './helpers/session';
 
 vi.mock('@/services/auth');
@@ -149,12 +153,35 @@ describe('login destination', () => {
     expect(getRedirectUrl(response)).toBe(`${SITE}/finalizar-compra`);
   });
 
+  it.each(['/login', '/cadastro'])(
+    'should go back to the product from %s with a valid session',
+    async (path) => {
+      const response = await visit(
+        `${path}?destino=${PRODUCT_DESTINATION}`,
+        VALID,
+      );
+
+      expect(getRedirectUrl(response)).toBe(`${SITE}${PRODUCT_DESTINATION}`);
+    },
+  );
+
+  // Sem isto, o link "Entre na sua conta" só recarregaria o produto
+  it('should open the login from the product when the API refused the session', async () => {
+    const response = await visit(
+      `/login?destino=${PRODUCT_DESTINATION}&sessao=recusada`,
+      VALID,
+    );
+
+    expect(isPassedOn(response)).toBe(true);
+  });
+
   it.each([
     'https://site-falso.test',
     '//site-falso.test',
     '/finalizar-compra/x',
     '',
-  ])('should open the store with the invalid value "%s"', async (value) => {
+    ...FAKE_PRODUCT_DESTINATIONS,
+  ])('should open the store with the invalid value %j', async (value) => {
     const response = await visit(
       `/login?destino=${encodeURIComponent(value)}`,
       VALID,

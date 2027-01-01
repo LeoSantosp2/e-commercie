@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +6,10 @@ import LoginPage, { metadata } from '@/app/login/page';
 import { loginCustomer } from '@/containers/login/actions';
 
 import { createDeferred } from '../../helpers/deferred';
+import {
+  FAKE_PRODUCT_DESTINATIONS,
+  PRODUCT_DESTINATION,
+} from '../../helpers/destinations';
 import {
   getToasts,
   getToastTexts,
@@ -128,6 +132,7 @@ describe('login page', () => {
 
 describe('destination after the login', () => {
   const DESTINATION = '/finalizar-compra';
+  const REVIEW_TEXT = 'Entre na sua conta para avaliar a peça.';
   const getSignUp = () => screen.getByRole('link', { name: 'Cadastre-se' });
 
   async function logIn() {
@@ -135,30 +140,61 @@ describe('destination after the login', () => {
     await userEvent.type(getPassword(), 'senha1234{Enter}');
   }
 
-  it('should open the page that asked for the login', async () => {
-    vi.mocked(loginCustomer).mockResolvedValue({ status: 'success' });
+  it.each([DESTINATION, PRODUCT_DESTINATION])(
+    'should open the page that asked for the login, %s',
+    async (destino) => {
+      vi.mocked(loginCustomer).mockResolvedValue({ status: 'success' });
+      await open({ destino });
+
+      await logIn();
+
+      await waitFor(() =>
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith(destino),
+      );
+    },
+  );
+
+  it.each([DESTINATION, PRODUCT_DESTINATION])(
+    'should take the destination %s to the sign-up',
+    async (destino) => {
+      await open({ destino });
+
+      expect(getSignUp()).toHaveAttribute(
+        'href',
+        `/cadastro?destino=${destino}`,
+      );
+    },
+  );
+
+  it('should explain the login only to who came to review a product', async () => {
+    await open({ destino: PRODUCT_DESTINATION });
+    expect(screen.getByText(REVIEW_TEXT)).toBeInTheDocument();
+    cleanup();
+
     await open({ destino: DESTINATION });
+    expect(screen.queryByText(REVIEW_TEXT)).not.toBeInTheDocument();
+    cleanup();
 
-    await logIn();
-
-    await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledExactlyOnceWith(DESTINATION),
-    );
+    await open();
+    expect(screen.queryByText(REVIEW_TEXT)).not.toBeInTheDocument();
   });
 
-  it('should take the destination to the sign-up', async () => {
-    await open({ destino: DESTINATION });
+  it.each(FAKE_PRODUCT_DESTINATIONS)(
+    'should ignore the fake product %j',
+    async (destino) => {
+      await open({ destino });
 
-    expect(getSignUp()).toHaveAttribute(
-      'href',
-      `/cadastro?destino=${DESTINATION}`,
-    );
-  });
+      expect(getSignUp()).toHaveAttribute('href', '/cadastro');
+      expect(screen.queryByText(REVIEW_TEXT)).not.toBeInTheDocument();
+    },
+  );
 
   it.each([
     { destino: 'https://site-falso.test' },
     { destino: '//site-falso.test' },
     { destino: [DESTINATION, DESTINATION] },
+    { destino: `//site-falso.test${PRODUCT_DESTINATION}` },
+    { destino: `${PRODUCT_DESTINATION}/../../admin` },
   ])('should ignore the invalid destination $destino', async (searchParams) => {
     vi.mocked(loginCustomer).mockResolvedValue({ status: 'success' });
     await open(searchParams);

@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import RegisterPage, { metadata } from '@/app/cadastro/page';
 import { registerCustomer } from '@/containers/register/actions';
 
+import {
+  FAKE_PRODUCT_DESTINATIONS,
+  PRODUCT_DESTINATION,
+} from '../../helpers/destinations';
 import { getToastTexts, renderWithToaster } from '../../helpers/toast';
 
 vi.mock('@/containers/register/actions');
@@ -23,10 +27,12 @@ async function open(searchParams: Record<string, string | string[]> = {}) {
 describe('destination after the login', () => {
   it.each([
     ['/finalizar-compra', '/login?destino=/finalizar-compra'],
+    [PRODUCT_DESTINATION, `/login?destino=${PRODUCT_DESTINATION}`],
     ['https://site-falso.test', '/login'],
     ['//site-falso.test', '/login'],
+    ...FAKE_PRODUCT_DESTINATIONS.map((value) => [value, '/login']),
   ])(
-    'should turn the destination %s into the link %s',
+    'should turn the destination %j into the link %s',
     async (destino, href) => {
       await open({ destino });
 
