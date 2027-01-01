@@ -2,6 +2,7 @@ import { AccountLayout } from '@/components/account-layout';
 import { AccountLinks } from '@/components/account-layout/account-links';
 import {
   buildAccessPath,
+  isProductDestination,
   type LoginDestination,
 } from '@/utils/login-destination';
 
@@ -16,6 +17,11 @@ export function LoginContainer({ destination }: LoginContainerProps) {
   return (
     <AccountLayout
       title="Acesse sua conta"
+      description={
+        isProductDestination(destination)
+          ? 'Entre na sua conta para avaliar a peça.'
+          : undefined
+      }
       className="min-h-[max(860px,100dvh)]"
     >
       <LoginForm destination={destination} />

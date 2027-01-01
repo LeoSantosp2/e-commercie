@@ -1,7 +1,12 @@
-/** Únicas páginas que podem ser abertas depois do login, além da inicial. */
-const DESTINATIONS = ['/finalizar-compra'] as const;
+import { isUuid } from './is-uuid';
 
-export type LoginDestination = (typeof DESTINATIONS)[number];
+const CHECKOUT_PATH = '/finalizar-compra';
+const PRODUCT_PATH = '/produto/';
+
+/** Únicas páginas que podem ser abertas depois do login, além da inicial. */
+export type LoginDestination =
+  | typeof CHECKOUT_PATH
+  | `${typeof PRODUCT_PATH}${string}`;
 
 export const DESTINATION_PARAM = 'destino';
 const REJECTED_SESSION_PARAM = 'sessao';
@@ -14,7 +19,17 @@ const REJECTED_SESSION = 'recusada';
 export function toLoginDestination(
   value: unknown,
 ): LoginDestination | undefined {
-  return DESTINATIONS.find((destination) => destination === value);
+  if (value === CHECKOUT_PATH) return CHECKOUT_PATH;
+  if (typeof value !== 'string' || !value.startsWith(PRODUCT_PATH)) return;
+
+  const id = value.slice(PRODUCT_PATH.length);
+
+  return isUuid(id) ? `${PRODUCT_PATH}${id}` : undefined;
+}
+
+/** Quem vem de um produto entra na conta para avaliá-lo. */
+export function isProductDestination(destination?: LoginDestination) {
+  return destination?.startsWith(PRODUCT_PATH) ?? false;
 }
 
 /** Endereço de uma tela de acesso, que mantém o destino se houver um. */
