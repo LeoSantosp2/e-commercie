@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProductContainer } from '@/containers/product';
 import { Gallery } from '@/containers/product/gallery';
 import { loadProduct } from '@/containers/product/load-product';
+import { loadReviewer } from '@/containers/product/load-reviewer';
 import { RelatedProducts } from '@/containers/product/related-products';
 import { ApiError } from '@/services/api';
 import { listCategories } from '@/services/categories';
@@ -14,12 +15,15 @@ import {
   listProductImages,
   listProducts,
 } from '@/services/products';
+import { listAllReviews } from '@/services/reviews';
 
+import { getStoredCart } from '../../helpers/cart';
 import {
   buildCategory,
   buildImage,
   buildProduct,
   buildProducts,
+  buildReview,
   uuid,
 } from '../../helpers/factories';
 import { getImagePath } from '../../helpers/image';
@@ -31,6 +35,9 @@ vi.mock('next/navigation', async (importOriginal) => ({
 }));
 vi.mock('@/services/categories');
 vi.mock('@/services/products');
+vi.mock('@/services/reviews');
+// Quem pode avaliar é testado em load-reviewer.test.ts
+vi.mock('@/containers/product/load-reviewer');
 // Assíncrono, não renderiza aqui dentro da página: é testado à parte
 vi.mock('@/containers/product/related-products', async (importOriginal) => {
   const original =
@@ -177,6 +184,11 @@ describe('ProductContainer', () => {
     vi.mocked(getProduct).mockResolvedValue(buildProduct());
     vi.mocked(listProductImages).mockResolvedValue(IMAGES);
     vi.mocked(listCategories).mockResolvedValue([buildCategory()]);
+    vi.mocked(listAllReviews).mockResolvedValue([]);
+    vi.mocked(loadReviewer).mockResolvedValue({
+      status: 'visitor',
+      loginPath: '/login',
+    });
     vi.mocked(RelatedProducts as () => unknown).mockReturnValue('Relacionados');
   });
 
@@ -222,6 +234,106 @@ describe('ProductContainer', () => {
     expect(
       screen.getByRole('button', { name: 'Adicionar ao carrinho' }),
     ).toBeEnabled();
+  });
+
+  const buy = async () => {
+    await userEvent.click(screen.getByRole('radio', { name: 'Tamanho M' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Adicionar ao carrinho' }),
+    );
+  };
+  const getReviews = () =>
+    within(screen.getByRole('region', { name: 'Avaliações' }));
+  const BOUGHT = [{ productId: uuid(1), size: 'M', quantity: 1 }];
+
+  it('should still sell the product when the reviews fail to load', async () => {
+    silenceLog();
+    vi.mocked(listAllReviews).mockRejectedValue(new ApiError(503, 'Falha'));
+
+    await renderPage();
+
+    expect(
+      getReviews().getByText(/^Não foi possível carregar as avaliações agora/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Ver avaliações' }),
+    ).toBeInTheDocument();
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(
+      'Falha ao carregar as avaliações: 503 Falha',
+    );
+    await buy();
+    expect(getStoredCart()).toEqual(BOUGHT);
+  });
+
+  it('should still sell the product when the user cannot be confirmed', async () => {
+    vi.mocked(loadReviewer).mockResolvedValue({ status: 'unavailable' });
+    vi.mocked(listAllReviews).mockResolvedValue([buildReview()]);
+
+    await renderPage();
+
+    expect(
+      getReviews().getByText('Tecido macio e ótimo caimento'),
+    ).toBeInTheDocument();
+    expect(
+      getReviews().getByText(/^Não foi possível confirmar sua conta agora/),
+    ).toBeInTheDocument();
+    await buy();
+    expect(getStoredCart()).toEqual(BOUGHT);
+  });
+
+  describe('with reviews', () => {
+    const REVIEWS = [
+      buildReview({
+        id: uuid(801),
+        rating: 4,
+        customerId: uuid(201),
+        customerName: 'Ana Lima',
+      }),
+      buildReview({ id: uuid(802), customerId: uuid(200) }),
+    ];
+    const getAuthors = () =>
+      getReviews()
+        .getAllByRole('listitem')
+        .map((item) => within(item).getByText(/^(Ana|Maria) /).textContent);
+
+    beforeEach(() => {
+      vi.mocked(listAllReviews).mockResolvedValue(REVIEWS);
+    });
+
+    it('should let the customer change only the own review', async () => {
+      vi.mocked(loadReviewer).mockResolvedValue({
+        status: 'customer',
+        id: uuid(200),
+      });
+
+      const { container } = await renderPage();
+
+      expect(listAllReviews).toHaveBeenCalledExactlyOnceWith(uuid(1));
+      expect(loadReviewer).toHaveBeenCalledExactlyOnceWith(uuid(1));
+      expect(
+        screen.getByRole('link', { name: /4,5 \(2 avaliações\)$/ }),
+      ).toHaveAttribute('href', '#avaliacoes');
+      expect(getAuthors()).toEqual(['Maria S.', 'Ana L.']);
+      const [own] = getReviews().getAllByRole('listitem');
+      expect(
+        within(own).getByRole('button', { name: 'Editar sua avaliação' }),
+      ).toBeInTheDocument();
+      expect(
+        getReviews().getAllByRole('button', { name: /^Editar/ }),
+      ).toHaveLength(1);
+      expect(container.innerHTML).not.toMatch(/Lima|Silva/);
+      expect(container.innerHTML).not.toContain(uuid(201));
+    });
+
+    it('should let a visitor only read them', async () => {
+      await renderPage();
+
+      expect(getAuthors()).toEqual(['Ana L.', 'Maria S.']);
+      expect(
+        getReviews().queryByRole('button', { name: /^(Editar|Excluir)/ }),
+      ).not.toBeInTheDocument();
+      expect(getReviews().queryByRole('form')).not.toBeInTheDocument();
+    });
   });
 
   it('should use a generic link when the categories fail to load', async () => {
