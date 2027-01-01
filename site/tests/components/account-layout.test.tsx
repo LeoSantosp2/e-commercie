@@ -34,5 +34,21 @@ describe('AccountLayout', () => {
       within(main).getByRole('heading', { level: 1, name: 'Título' }),
     ).toBeInTheDocument();
     expect(main).toHaveTextContent('Conteúdo');
+    // Sem descrição, não sobra um parágrafo vazio
+    expect(within(main).queryByRole('paragraph')).not.toBeInTheDocument();
+  });
+
+  it('should show the description between the title and the content', () => {
+    render(
+      <AccountLayout title="Título" description="Descrição" className="">
+        Conteúdo
+      </AccountLayout>,
+    );
+
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('paragraph')).toHaveTextContent(
+      /^Descrição$/,
+    );
+    expect(main).toHaveTextContent(/Título\s*Descrição\s*Conteúdo/);
   });
 });

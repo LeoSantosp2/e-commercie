@@ -56,6 +56,14 @@ beforeEach(() => {
 });
 
 describe('validation', () => {
+  it('should announce every field as required, without an error', () => {
+    getFields().forEach((field) => {
+      expect(field).toBeRequired();
+      expect(field).not.toHaveAttribute('aria-describedby');
+    });
+    expect(getEmail()).toHaveAttribute('type', 'email');
+  });
+
   it('should not show errors before the first submit', async () => {
     await userEvent.type(getEmail(), 'maria');
     await userEvent.tab();
