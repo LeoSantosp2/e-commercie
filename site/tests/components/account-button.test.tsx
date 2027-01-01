@@ -38,12 +38,17 @@ describe('AccountButton', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('should offer logout, instead of login, to logged-in users', async () => {
+  // O menu em si está em account-menu.test.tsx
+  it('should offer logout in the account menu, instead of login, to logged-in users', async () => {
     vi.mocked(hasSession).mockResolvedValue(true);
     vi.mocked(logoutCustomer).mockResolvedValue();
 
     await renderAccountButton();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Minha conta' }));
+    expect(
+      screen.queryByRole('link', { name: 'Entrar' }),
+    ).not.toBeInTheDocument();
     await userEvent.click(getButton());
 
     expect(logoutCustomer).toHaveBeenCalledTimes(1);
