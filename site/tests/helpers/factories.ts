@@ -1,4 +1,5 @@
 import type { Category } from '@/types/category';
+import type { Address, Customer } from '@/types/customer';
 import type { Employee } from '@/types/employee';
 import type { ProductImage } from '@/types/image';
 import type { Product } from '@/types/product';
@@ -42,6 +43,48 @@ export function buildEmployee(changes: Partial<Employee> = {}): Employee {
     id: uuid(500),
     name: 'João Souza',
     email: 'joao@empresa.com',
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+export function buildAddress(changes: Partial<Address> = {}): Address {
+  return {
+    id: uuid(300),
+    address: 'Rua das Flores',
+    number: 123,
+    complement: 'Apto 45',
+    neighborhood: 'Centro',
+    zipCode: '01001000',
+    city: 'São Paulo',
+    state: 'SP',
+    createdAt: DATE,
+    updatedAt: DATE,
+    ...changes,
+  };
+}
+
+/** Os dados que a API documenta que podem faltar em um endereço. */
+export const EMPTY_ADDRESS = {
+  address: null,
+  number: null,
+  complement: null,
+  neighborhood: null,
+  zipCode: null,
+  city: null,
+  state: null,
+};
+
+export function buildCustomer(changes: Partial<Customer> = {}): Customer {
+  return {
+    id: uuid(200),
+    name: 'Maria Silva',
+    email: 'maria@email.com',
+    cpf: '12345678909',
+    phoneNumber: '11987654321',
+    dateOfBirth: '1990-05-20T00:00:00.000Z',
+    addresses: [],
     createdAt: DATE,
     updatedAt: DATE,
     ...changes,
