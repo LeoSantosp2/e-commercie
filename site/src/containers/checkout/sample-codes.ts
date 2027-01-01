@@ -1,0 +1,19 @@
+/** Códigos de exemplo, do design. Não servem para pagar: a API não os gera. */
+export const SAMPLE_CODES = {
+  pix: {
+    text: 'EXEMPLO-PIX-PAYCOMMERCIE-1042',
+    imageLabel: 'QR code de exemplo',
+    viewBox: '-2 -2 29 29',
+    path: 'M0 0h1v7h-1zM0 8h1v1h-1zM0 12h1v2h-1zM0 15h1v1h-1zM0 18h1v7h-1zM1 0h1v1h-1zM1 6h1v1h-1zM1 9h1v1h-1zM1 16h1v1h-1zM1 18h1v1h-1zM1 24h1v1h-1zM2 0h1v1h-1zM2 2h1v3h-1zM2 6h1v1h-1zM2 12h1v2h-1zM2 16h1v1h-1zM2 18h1v1h-1zM2 20h1v3h-1zM2 24h1v1h-1zM3 0h1v1h-1zM3 2h1v3h-1zM3 6h1v1h-1zM3 10h1v1h-1zM3 13h1v2h-1zM3 18h1v1h-1zM3 20h1v3h-1zM3 24h1v1h-1zM4 0h1v1h-1zM4 2h1v3h-1zM4 6h1v1h-1zM4 8h1v5h-1zM4 14h1v1h-1zM4 16h1v1h-1zM4 18h1v1h-1zM4 20h1v3h-1zM4 24h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM5 9h1v1h-1zM5 13h1v2h-1zM5 18h1v1h-1zM5 24h1v1h-1zM6 0h1v7h-1zM6 8h1v2h-1zM6 11h1v2h-1zM6 15h1v2h-1zM6 18h1v7h-1zM7 8h1v1h-1zM7 12h1v3h-1zM8 0h1v1h-1zM8 3h1v1h-1zM8 5h1v3h-1zM8 9h1v1h-1zM8 14h1v6h-1zM8 21h1v2h-1zM8 24h1v1h-1zM9 0h1v1h-1zM9 5h1v1h-1zM9 10h1v1h-1zM9 12h1v2h-1zM9 15h1v1h-1zM9 18h1v1h-1zM9 21h1v1h-1zM9 24h1v1h-1zM10 0h1v3h-1zM10 4h1v3h-1zM10 8h1v13h-1zM10 22h1v3h-1zM11 0h1v2h-1zM11 3h1v1h-1zM11 6h1v1h-1zM11 9h1v1h-1zM11 12h1v2h-1zM11 16h1v1h-1zM11 20h1v3h-1zM12 2h1v1h-1zM12 4h1v4h-1zM12 9h1v2h-1zM12 14h1v1h-1zM12 17h1v6h-1zM13 4h1v2h-1zM13 8h1v2h-1zM13 12h1v3h-1zM13 16h1v2h-1zM13 20h1v5h-1zM14 0h1v1h-1zM14 3h1v1h-1zM14 6h1v1h-1zM14 9h1v1h-1zM14 14h1v1h-1zM14 16h1v5h-1zM15 1h1v2h-1zM15 4h1v3h-1zM15 8h1v2h-1zM15 11h1v1h-1zM15 13h1v3h-1zM15 20h1v1h-1zM15 23h1v1h-1zM16 0h1v1h-1zM16 3h1v1h-1zM16 8h1v1h-1zM16 10h1v3h-1zM16 14h1v1h-1zM16 17h1v3h-1zM16 24h1v1h-1zM17 8h1v2h-1zM17 11h1v4h-1zM17 16h1v1h-1zM17 18h1v1h-1zM17 20h1v1h-1zM17 22h1v2h-1zM18 0h1v7h-1zM18 10h1v1h-1zM18 13h1v3h-1zM18 20h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM19 8h1v3h-1zM19 14h1v2h-1zM19 18h1v2h-1zM19 24h1v1h-1zM20 0h1v1h-1zM20 2h1v3h-1zM20 6h1v1h-1zM20 8h1v2h-1zM20 11h1v2h-1zM20 14h1v3h-1zM20 21h1v4h-1zM21 0h1v1h-1zM21 2h1v3h-1zM21 6h1v1h-1zM21 8h1v6h-1zM21 17h1v3h-1zM21 21h1v4h-1zM22 0h1v1h-1zM22 2h1v3h-1zM22 6h1v1h-1zM22 8h1v1h-1zM22 11h1v1h-1zM22 14h1v3h-1zM22 20h1v2h-1zM23 0h1v1h-1zM23 6h1v1h-1zM23 8h1v2h-1zM23 11h1v2h-1zM23 14h1v1h-1zM23 16h1v1h-1zM23 18h1v1h-1zM23 22h1v3h-1zM24 0h1v7h-1zM24 9h1v2h-1zM24 12h1v5h-1zM24 19h1v1h-1zM24 21h1v4h-1z',
+    imageClasses: 'w-[188px]',
+    copyLabel: 'Copiar código Pix',
+  },
+  boleto: {
+    text: '00000.00000 00000.000000 00000.000000 0 00000000000000',
+    imageLabel: 'Código de barras de exemplo',
+    viewBox: '-10 -8 320 76',
+    path: 'M0 0h2v60h-2zM4 0h1v60h-1zM7 0h4v60h-4zM14 0h1v60h-1zM18 0h1v60h-1zM20 0h3v60h-3zM26 0h4v60h-4zM31 0h3v60h-3zM35 0h2v60h-2zM38 0h3v60h-3zM44 0h2v60h-2zM48 0h4v60h-4zM54 0h1v60h-1zM56 0h4v60h-4zM61 0h2v60h-2zM64 0h2v60h-2zM69 0h3v60h-3zM74 0h1v60h-1zM76 0h2v60h-2zM80 0h4v60h-4zM86 0h2v60h-2zM90 0h3v60h-3zM96 0h2v60h-2zM100 0h4v60h-4zM107 0h4v60h-4zM112 0h3v60h-3zM117 0h3v60h-3zM122 0h3v60h-3zM127 0h1v60h-1zM129 0h1v60h-1zM132 0h4v60h-4zM137 0h3v60h-3zM142 0h3v60h-3zM148 0h3v60h-3zM152 0h2v60h-2zM156 0h2v60h-2zM161 0h1v60h-1zM164 0h4v60h-4zM171 0h2v60h-2zM176 0h1v60h-1zM179 0h3v60h-3zM184 0h1v60h-1zM188 0h4v60h-4zM193 0h3v60h-3zM197 0h4v60h-4zM202 0h3v60h-3zM207 0h4v60h-4zM214 0h4v60h-4zM219 0h1v60h-1zM223 0h2v60h-2zM228 0h2v60h-2zM232 0h4v60h-4zM237 0h1v60h-1zM241 0h1v60h-1zM245 0h2v60h-2zM248 0h1v60h-1zM252 0h1v60h-1zM256 0h2v60h-2zM261 0h2v60h-2zM264 0h3v60h-3zM268 0h1v60h-1zM270 0h2v60h-2zM274 0h3v60h-3zM279 0h3v60h-3zM284 0h1v60h-1zM288 0h4v60h-4zM294 0h1v60h-1z',
+    imageClasses: 'w-full max-w-[420px]',
+    copyLabel: 'Copiar código do boleto',
+  },
+};
