@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-E-commerce REST API: Express 5, TypeScript, Prisma 7 (PostgreSQL), Zod 4, Jest. It lives in `api/` of a monorepo whose front-end is in `../site`. The root `../README.md` is outdated about the back-end (it mentions Bun and MySQL); trust the code here.
+E-commerce REST API: Express 5, TypeScript, Prisma 7 (PostgreSQL), Zod 4, Jest. It lives in `api/` of a monorepo whose front-end is in `../site`.
 
 ## Commands
 
